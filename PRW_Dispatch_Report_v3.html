@@ -1773,8 +1773,8 @@
 
       const rangeDays = validDays.filter((d) => d >= startDay && d <= endDay);
 
-      // Reports 4–5 default to latest 3 days up to cutoffDay (e.g., dates 4–6)
-      const defaultDetailStart = validDays[Math.max(0, validDays.length - 3)];
+      // Reports 4–5 default to latest day only (latest day to latest day)
+      const defaultDetailStart = validDays[validDays.length - 1];
       const detailStartDay = (options.detailStartDay != null && validDays.includes(Number(options.detailStartDay)))
         ? Number(options.detailStartDay)
         : defaultDetailStart;
