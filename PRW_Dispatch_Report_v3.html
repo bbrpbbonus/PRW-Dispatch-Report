@@ -2835,23 +2835,23 @@
         const h1 = (d.alloc / maxVal) * plotH;
         const h2 = (d.actual / maxVal) * plotH;
 
-        // Bar 1: น.น.จัดให้ (Slate)
+        // Bar 1: น.น.จัดให้ (PRW Emerald)
         v4TopRoundRectPath(ctx, x1, baseY - h1, barW, h1, 0);
-        ctx.fillStyle = isLast ? "#64748B" : "#94A3B8";
+        ctx.fillStyle = isLast ? "#0E6B47" : "#2E8B67";
         ctx.fill();
 
-        // Bar 2: น.น.จ่ายจริง (PRW Emerald)
+        // Bar 2: น.น.จ่ายจริง (Slate)
         v4TopRoundRectPath(ctx, x2, baseY - h2, barW, h2, 0);
-        ctx.fillStyle = isLast ? "#0E6B47" : "#2E8B67";
+        ctx.fillStyle = isLast ? "#64748B" : "#94A3B8";
         ctx.fill();
 
         // Bar value labels
         ctx.font = `700 ${barW >= 26 ? 13 : 11}px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillStyle = "#475569";
-        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, baseY - h1 - 5);
         ctx.fillStyle = "#0E6B47";
+        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, baseY - h1 - 5);
+        ctx.fillStyle = "#475569";
         ctx.fillText(fmtInt(d.actual), x2 + barW / 2, baseY - h2 - 5);
 
         // % SL Pill neatly above the taller bar
@@ -2880,8 +2880,8 @@
       ctx.fillText(`วันที่ (เดือน ${meta.monthFull} ${meta.yearBE})`, plotX + plotW / 2, baseY + 34);
 
       v4DrawLegend(ctx, W, H - 32, [
-        { type: "box", color: "#94A3B8", label: "น.น.จัดให้ (ตัน)" },
-        { type: "box", color: "#0E6B47", label: "น.น.จ่ายจริง (ตัน)" },
+        { type: "box", color: "#0E6B47", label: "น.น.จัดให้ (ตัน)" },
+        { type: "box", color: "#94A3B8", label: "น.น.จ่ายจริง (ตัน)" },
         { type: "box", color: V5_THEME.accentBg, label: "% Service Level (ไฮไลต์อ่อนเมื่อ < 95%)" },
       ]);
 
