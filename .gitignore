@@ -1,0 +1,13 @@
+# OS & temporary files
+.DS_Store
+Thumbs.db
+~$*.xlsx
+*.tmp
+
+# Company data, manual reference files & local history snapshots
+report manaul/
+*.xlsx
+PRW_Dispatch_History*.json
+
+# Reference file from separate Production project
+PRW_Report_Dashboard_v9.html
