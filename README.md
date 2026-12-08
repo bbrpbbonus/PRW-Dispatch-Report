@@ -1,46 +1,82 @@
-# PRW Dispatch Report Dashboard
+<div align="center">
 
-ระบบสรุปข้อมูลการจ่ายสินค้าประจำวัน (Dispatch) แบบ **Single-File HTML (Zero Dependency)** ที่ทำงานในเบราว์เซอร์ 100% — อ่านไฟล์ `data_คำสั่งซื้อ (.xlsx)` ขนาดใหญ่ได้รวดเร็วแบบสตรีม สร้างรายงานภาพคมชัดครบทั้ง 5 รูป พร้อม Export PNG/JPG และส่งเข้ากลุ่ม LINE อัตโนมัติ
+# 🚚 Daily Dispatch Report Dashboard & Automation (v3)
+
+**Zero-Dependency Offline HTML Dashboard สำหรับสรุปข้อมูลการจ่ายสินค้าประจำวัน (Dispatch),  
+เรนเดอร์รายงานภาพความละเอียดสูงครบ 5 รูปแบบ, เก็บฐานประวัติ History และส่งเข้า LINE Group แบบ Flex Carousel ในคลิกเดียว**
+
+<p>
+  <img src="https://img.shields.io/badge/ZERO--DEPENDENCY-SINGLE%20HTML-0E6B47?style=for-the-badge" alt="Zero-Dependency Single HTML" />
+  <img src="https://img.shields.io/badge/OFFLINE--FIRST-BROWSER%20ENGINE-1A2420?style=for-the-badge" alt="Offline-First Browser Engine" />
+  <img src="https://img.shields.io/badge/STREAMING%20XLSX-60MB%2B%20IN%20%3C1S-2E8B67?style=for-the-badge" alt="Streaming XLSX Parser" />
+</p>
+<p>
+  <img src="https://img.shields.io/badge/LINE-FLEX%20CAROUSEL%20%2B%20AUTO--SEND-06C755?style=for-the-badge&logo=line&logoColor=white" alt="LINE Flex Carousel + Auto-Send" />
+  <img src="https://img.shields.io/badge/PLATFORM-MACOS%20%26%20WINDOWS-C5A059?style=for-the-badge" alt="Platform macOS & Windows" />
+</p>
+
+</div>
 
 ---
 
-## เวอร์ชันทั้งหมด (Versions)
+## ✨ จุดเด่นของโปรเจกต์ (Key Highlights)
 
-| เวอร์ชัน | ไฟล์ | ความสามารถหลัก |
+- ⚡ **Zero-Dependency Standalone HTML** — ไม่ต้องติดตั้ง Node.js, Python หรือ Backend Server แค่ดับเบิลคลิกเปิดไฟล์ `.html` บน Chrome / Edge / Safari (รองรับทั้ง **macOS** และ **Windows**)
+- 📦 **High-Speed Streaming `.xlsx` Parser** — อ่านไฟล์ Excel ขนาดใหญ่ (**60MB+ / 35,000+ แถว**) แบบสตรีมในเบราว์เซอร์ภายในไม่ถึง 1 วินาที โดยไม่ค้าง รองรับทั้งไฟล์ชีต `data_คำสั่งซื้อ` เดี่ยวๆ และไฟล์รวมหลายชีต พร้อมระบบกู้ค่าน้ำหนัก/ชั่วโมงอัตโนมัติและดักเคสข้ามปีใหม่
+- 🎨 **Executive Visual Reports (2x Retina Canvas)** — เรนเดอร์ตารางและกราฟความละเอียดสูงด้วย **PRW Minimal Design System** แยกโทนสีชัดเจนแต่ละรายงาน:
+  - **รูปที่ 1: ตารางสรุปปริมาณการจ่ายสินค้าประจำวัน (7 วันล่าสุด)** — 4 การ์ด KPI ด้านบน + การ์ดตารางลอยซ้าย–ขวา (`น้ำหนัก Chill / Frozen / รวม` คู่กับ `จำนวนรถขนส่ง / ปริมาณใบสั่งซื้อ / รหัสสินค้า / CV ลูกค้า`)
+  - **รูปที่ 2: กราฟปริมาณการจ่ายสินค้าประจำวันแยกตามกลุ่มสินค้า (7 วันล่าสุด)** — กราฟแท่งซ้อน `Chill + Frozen` พร้อมกรอบร่อง 3 มิติ คู่กับเส้น `ปริมาณใบสั่งซื้อ` และเส้นประค่าเฉลี่ย
+  - **รูปที่ 3: รายงาน Service Level รวมประจำวัน (7 วันล่าสุด)** — เปรียบเทียบ `น.น.จัดให้` vs `น.น.จ่ายจริง` (โทนเทาสเลต–เขียว PRW) พร้อมป้าย `% Service Level`
+  - **รูปที่ 4: รายงาน Service Level ตามช่องทางขาย (แยกตามวัน)** — จัดอันดับช่องทางจากมากไปน้อย คู่กับเส้น `% Service Level` และไฮไลต์อ่อนจุดที่ต่ำกว่าเกณฑ์
+  - **รูปที่ 5: รายงานการจ่ายสินค้ารายชั่วโมง (แยกตามวัน + กรองช่องทาง)** — กราฟแท่ง `จำนวนรถขนส่ง` และ `น้ำหนัก (ตัน)` รายชั่วโมง พร้อมตารางสรุปด้านล่างแกน X ครบทั้ง 24 ชั่วโมง
+- 💾 **History Snapshot + Auto-Save** — บันทึกฐานประวัติแบบบีบอัดในเบราว์เซอร์ (~40 KB) พร้อม `Auto-Save` อัตโนมัติหลังอัปไฟล์ และปุ่ม `Export / Import .json` สำหรับแชร์ให้ทีมใช้งานร่วมกัน
+- 📲 **LINE Flex Carousel & Multi-Group Presets** — สลับส่งได้ทั้งแบบ **Flex Carousel (ปัดซ้าย–ขวา 1 ข้อความเดียว)** หรือ **แยกทีละรูป**, ติ๊กเลือกส่งเฉพาะบางรูปได้, บันทึกสลับห้อง LINE ปลายทางได้หลายห้องจากหน้าหลัก พร้อมปุ่ม **`📋 Copy รูป`** ลง Clipboard ใน 1 คลิก
+
+---
+
+## 🧭 สถาปัตยกรรมและขั้นตอนการทำงาน (Architecture)
+
+```mermaid
+flowchart LR
+    A["📄 Excel (.xlsx)<br/>data_คำสั่งซื้อ"] --> B["⚡ Streaming ZIP & XML Parser<br/>(Zero-Dependency in Browser)"]
+    B --> C["💾 History Merge Engine<br/>(Overlay + Auto-Save JSON)"]
+    H["🗂️ Local History<br/>(localStorage / .json)"] --> C
+    C --> D["🎨 2x Retina Canvas Renderer<br/>(Reports 1–5)"]
+    D --> E["📋 Copy to Clipboard"]
+    D --> F["📦 Export PNG / JPG / ZIP"]
+    D --> G["💬 LINE Messaging API<br/>(Flex Carousel / Images)"]
+```
+
+---
+
+## 🗂️ ประวัติการพัฒนาเวอร์ชัน (Version Roadmap)
+
+| เวอร์ชัน | ไฟล์ | ความสามารถที่เพิ่มเข้ามา |
 |---|---|---|
-| **v1** | `PRW_Dispatch_Report.html` | อ่านชีต `data_คำสั่งซื้อ` เดี่ยวๆ หรือไฟล์รวมหลายชีต, สรุปรูป 1–3 (7 วันล่าสุด), รูป 4–5 แยกตามวัน (ค่าเริ่มต้น 3 วันล่าสุด), ระบบดัก/กู้ค่าน้ำหนัก-ชั่วโมง-ข้ามปี, Export PNG/JPG (รายรูป & `.zip`), ส่ง LINE อัตโนมัติ |
-| **v2** | `PRW_Dispatch_Report_v2.html` | เพิ่มระบบ **History Snapshot** (`localStorage` + Export/Import `.json` เหมือน v9), รองรับ **LINE Flex Carousel** (ปัดซ้าย–ขวา 1 ข้อความเดียว) พร้อมตัวเลือกสลับโหมดบน Topbar, ปรับรูปที่ 1 เป็นสไตล์การ์ดลอยซ้าย–ขวา, แยกโทนสีกราฟ 3–5 และปรับสเกลแท่งกราฟให้อ่านง่าย |
-| **v3 (แนะนำ)** | `PRW_Dispatch_Report_v3.html` | เพิ่มปุ่ม **`📋 Copy รูป`** ลง Clipboard ทุกรูป, **ติ๊กเลือกเฉพาะรูป** ที่จะส่ง LINE / Export, **สลับห้อง LINE ปลายทางได้หลายห้อง** (LINE Group Presets) จากหน้าหลัก, และ **Auto-Save History** อัตโนมัติหลังอัปไฟล์ |
+| **v1** | `PRW_Dispatch_Report.html` | Streaming `.xlsx` Parser, สร้างรายงานครบ 5 รูป (รูป 1–3 รวม 7 วันล่าสุด / รูป 4–5 แยกตามวัน), ระบบดัก/กู้ค่าสูตรพังและข้ามปี, Export PNG/JPG/ZIP, ส่ง LINE อัตโนมัติ |
+| **v2** | `PRW_Dispatch_Report_v2.html` | เพิ่มระบบ **History Snapshot** (`localStorage` + `.json`), รองรับ **LINE Flex Carousel** พร้อมตัวเลือกสลับโหมดบน Topbar, ปรับรูปที่ 1 เป็นการ์ดลอยซ้าย–ขวา, แยกโทนสีกราฟ 3–5 และขยายสเกลแท่งกราฟ |
+| **v3 (แนะนำ)** | `PRW_Dispatch_Report_v3.html` | เพิ่มปุ่ม **`📋 Copy รูป`** ลง Clipboard ทุกรูป, **ติ๊กเลือกเฉพาะรูป** ที่จะส่ง LINE / Export, **สลับห้อง LINE ปลายทางหลายห้อง** (LINE Group Presets) จากหน้าหลัก และ **Auto-Save History** |
 
 ---
 
-## รายงานทั้ง 5 รูปที่สร้างอัตโนมัติ
+## 🚀 วิธีใช้งาน (Quick Start)
 
-1. **รูปที่ 1: ตารางปริมาณการจ่ายสินค้าประจำวันแยกตามกลุ่มสินค้า** *(7 วันล่าสุด)*
-   - การ์ด KPI 4 ใบด้านบน + การ์ดตารางซ้าย–ขวา (`Chill / Frozen / รวม` และ `จำนวนรถขนส่ง / ปริมาณใบสั่งซื้อ / รหัสสินค้า / CV ลูกค้า`)
-2. **รูปที่ 2: กราฟปริมาณการจ่ายสินค้าประจำวันแยกตามกลุ่มสินค้า** *(7 วันล่าสุด)*
-   - กราฟแท่งซ้อน `Chill` + `Frozen` (ตัน) คู่กับเส้น `ปริมาณใบสั่งซื้อ` และเส้นประค่าเฉลี่ย
-3. **รูปที่ 3: รายงาน Service Level รวมประจำวัน** *(7 วันล่าสุด)*
-   - เปรียบเทียบ `น.น.จัดให้` vs `น.น.จ่ายจริง` พร้อมป้าย `% Service Level`
-4. **รูปที่ 4: รายงาน Service Level ตามช่องทางขาย** *(แยกสร้างตามวัน เช่น วันที่ 4, 5, 6)*
-   - เปรียบเทียบ `น.น.จัดให้` vs `น.น.จ่ายจริง` เรียงจากมากไปน้อย คู่กับเส้น `% Service Level`
-5. **รูปที่ 5: รายงานการจ่ายสินค้ารายชั่วโมง** *(แยกสร้างตามวัน + กรองช่องทางได้)*
-   - กราฟแท่ง `จำนวนรถขนส่ง` และ `น้ำหนัก (ตัน)` รายชั่วโมง พร้อมตารางสรุปด้านล่างแกน X (`จำนวนรถ`, `น้ำหนัก`, `ปริมาณใบสั่งซื้อ` และช่อง `รวม`)
+1. ดาวน์โหลดและดับเบิลคลิกเปิดไฟล์ **`PRW_Dispatch_Report_v3.html`** ด้วย Chrome / Microsoft Edge / Safari
+2. ลากไฟล์ `data_คำสั่งซื้อ (.xlsx)` มาวางในกรอบอัปโหลด *(รองรับทั้งโหมด Replace และ Append)*
+3. เลือกช่วงวันที่ที่ต้องการ หรือติ๊กเลือกรูปที่ต้องการส่ง
+4. กด **`📋 Copy รูป`**, **`Export PNG / JPG`** หรือ **`ส่งเข้า LINE`** ได้ทันที
 
 ---
 
-## วิธีใช้งาน
+## 💬 การตั้งค่าส่งเข้า LINE (Google Apps Script Relay)
 
-1. ดับเบิลคลิกเปิดไฟล์ **`PRW_Dispatch_Report_v3.html`** ด้วย Chrome / Edge / Safari
-2. ลากไฟล์ Excel (`data_คำสั่งซื้อ` ชีตเดียว หรือไฟล์รายงานรวม) มาวางในกรอบอัปโหลด
-3. ปรับช่วงวันหรือติ๊กเลือกรูปที่ต้องการ
-4. กด **`📋 Copy รูป`**, **`Export PNG/JPG`** หรือ **`ส่งเข้า LINE`** ได้ทันที
+1. นำไฟล์ **`LINE_Relay_AppsScript_v2.gs`** ไปวางใน [Google Apps Script](https://script.google.com/) และใส่ค่า `CONFIG` ของคุณ (`LINE_CHANNEL_ACCESS_TOKEN`, `SHARED_SECRET`, `DEFAULT_TARGET_ID`)
+2. กด **Deploy → New deployment (หรือ Manage deployments → New version) → Web app** (`Execute as: Me`, `Who has access: Anyone`)
+3. นำ Web App URL (`/exec`) มาใส่ในปุ่ม **`ตั้งค่า LINE`** บนหน้าเว็บ และเพิ่มรายการห้อง LINE ปลายทาง (เช่น `ห้องเทส`, `ห้องทีมจ่ายสินค้า`) เพื่อสลับเลือกใช้งานจากแถบด้านบนได้ทันที
 
 ---
 
-## การตั้งค่าส่งเข้า LINE (Google Apps Script)
+## 🔒 ความปลอดภัยและความเป็นส่วนตัว (Security & Privacy)
 
-- ใช้ร่วมกับโปรเจกต์ Google Apps Script เดิมได้ (ไม่กระทบงานฝั่งผลิต v9)
-- ดูโค้ดตัวอย่างที่รองรับทั้งโหมด **Flex Carousel** และ **แยกทีละรูป** ได้ในไฟล์ **`LINE_Relay_AppsScript_v2.gs`**
-- หลังอัปเดตโค้ดใน Apps Script ให้กด **Deploy → Manage deployments → Edit → Version: New version → Deploy**
-- บนหน้าเว็บกด **`ตั้งค่า LINE`** ใส่ Web App Relay URL, Shared Secret และเพิ่มรายการห้อง LINE (เช่น `ห้องเทส`, `ห้องทีมจ่ายสินค้า`) เพื่อสลับเลือกได้จากหน้าหลัก
+- ประมวลผลไฟล์ Excel **ภายในเครื่องของผู้ใช้ 100%** (ไม่ส่งไฟล์ดิบขึ้นเซิร์ฟเวอร์ภายนอก)
+- ไม่มี Token, Group ID, รหัสลับ หรือข้อมูลจริงใดๆ เก็บไว้ใน Repository นี้ — ค่าการเชื่อมต่อทั้งหมดถูกจัดเก็บเฉพาะใน `localStorage` บนเบราว์เซอร์ของผู้ใช้เอง
