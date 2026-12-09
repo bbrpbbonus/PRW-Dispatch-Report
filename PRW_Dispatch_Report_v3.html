@@ -2326,6 +2326,57 @@
       return topY;
     }
 
+    function v6DrawFramedBar(ctx, x, baseY, w, h, color, options = {}) {
+      const { pad = 2.5, isLast = false, maxH = Infinity } = options;
+      if (h <= 0.5) return baseY;
+
+      const innerW = Math.max(4, w - pad * 2);
+      const innerH = Math.max(2, Math.min(h, maxH - pad * 2));
+      const innerX = x + pad;
+      const innerBaseY = baseY - pad;
+      const innerTopY = innerBaseY - innerH;
+
+      const trackH = innerH + pad * 2;
+      const trackY = baseY - trackH;
+
+      // 1. Recessed translucent outer frame (exact symmetric padding on all 4 sides)
+      ctx.save();
+      v4RoundRectPath(ctx, x, trackY, w, trackH, 0);
+      const trackGrad = ctx.createLinearGradient(x, trackY, x + w, trackY);
+      trackGrad.addColorStop(0, isLast ? "#D6E7DF" : "#E5ECE9");
+      trackGrad.addColorStop(0.4, isLast ? "#E6F2EC" : "#F0F5F3");
+      trackGrad.addColorStop(1, isLast ? "#EEF7F3" : "#F6F9F8");
+      ctx.fillStyle = trackGrad;
+      ctx.fill();
+      ctx.strokeStyle = isLast ? "#9ECBB7" : "#D4DFDA";
+      ctx.lineWidth = isLast ? 1.2 : 0.9;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Raised 3D inner bar with soft drop shadow
+      ctx.save();
+      ctx.shadowColor = isLast ? "rgba(14, 107, 71, 0.24)" : "rgba(26, 36, 32, 0.16)";
+      ctx.shadowBlur = pad >= 2.5 ? 6 : 4;
+      ctx.shadowOffsetX = 0.8;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = color;
+      ctx.fillRect(innerX, innerTopY, innerW, innerH);
+      ctx.restore();
+
+      // 3. Soft cylindrical specular sheen (matches Report 2)
+      ctx.save();
+      const sheen = ctx.createLinearGradient(innerX, innerTopY, innerX + innerW, innerTopY);
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+      sheen.addColorStop(0.3, "rgba(255, 255, 255, 0.08)");
+      sheen.addColorStop(0.65, "rgba(0, 0, 0, 0.0)");
+      sheen.addColorStop(1, "rgba(0, 0, 0, 0.12)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(innerX, innerTopY, innerW, innerH);
+      ctx.restore();
+
+      return trackY;
+    }
+
     function v4DrawLegend(ctx, W, y, items, fontSize = 13.5) {
       ctx.font = `600 ${fontSize}px ${V5_FONT}`;
       const widths = items.map((it) => (it.type === "line" || it.type === "dash" ? 28 : 18) + ctx.measureText(it.label).width + 24);
@@ -2916,27 +2967,23 @@
         const h1 = (d.alloc / maxVal) * plotH;
         const h2 = (d.actual / maxVal) * plotH;
 
-        // Bar 1: น.น.จัดให้ (PRW Emerald)
-        v4TopRoundRectPath(ctx, x1, baseY - h1, barW, h1, 0);
-        ctx.fillStyle = isLast ? "#0E6B47" : "#2E8B67";
-        ctx.fill();
+        // Bar 1: น.น.จัดให้ (PRW Emerald, framed 3D style matching Report 2)
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, isLast ? "#0E6B47" : "#2E8B67", { pad: 3, isLast, maxH: plotH });
 
-        // Bar 2: น.น.จ่ายจริง (Slate)
-        v4TopRoundRectPath(ctx, x2, baseY - h2, barW, h2, 0);
-        ctx.fillStyle = isLast ? "#64748B" : "#94A3B8";
-        ctx.fill();
+        // Bar 2: น.น.จ่ายจริง (Slate, framed 3D style matching Report 2)
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, isLast ? "#64748B" : "#94A3B8", { pad: 3, isLast, maxH: plotH });
 
         // Bar value labels
         ctx.font = `700 ${barW >= 26 ? 13 : 11}px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillStyle = "#0E6B47";
-        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, baseY - h1 - 5);
+        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, top1 - 5);
         ctx.fillStyle = "#475569";
-        ctx.fillText(fmtInt(d.actual), x2 + barW / 2, baseY - h2 - 5);
+        ctx.fillText(fmtInt(d.actual), x2 + barW / 2, top2 - 5);
 
         // % SL Pill neatly above the taller bar
-        const topBarY = baseY - Math.max(h1, h2);
+        const topBarY = Math.min(top1, top2);
         const lowSl = d.slPct < 95;
         v4DrawPill(
           ctx, gcx, Math.max(plotY - 12, topBarY - 34),
@@ -3074,22 +3121,17 @@
         const h1 = (r.trucks / maxBarVal) * plotH;
         const h2 = (r.tons / maxBarVal) * plotH;
 
-        v4TopRoundRectPath(ctx, x1, baseY - h1, barW, h1, 0);
-        ctx.fillStyle = "#4F63AC";
-        ctx.fill();
-
-        v4TopRoundRectPath(ctx, x2, baseY - h2, barW, h2, 0);
-        ctx.fillStyle = "#D4A359";
-        ctx.fill();
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, "#4F63AC", { pad: 1.5, maxH: plotH });
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, "#D4A359", { pad: 1.5, maxH: plotH });
 
         // Values above bars
         ctx.font = `700 ${nCols > 18 ? 11 : 12}px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillStyle = "#3B4D8F";
-        ctx.fillText(fmtInt(r.trucks), x1 + barW / 2, baseY - h1 - 4);
+        ctx.fillText(fmtInt(r.trucks), x1 + barW / 2, top1 - 4);
         ctx.fillStyle = "#8C6B28";
-        ctx.fillText(fmtInt(r.tons), x2 + barW / 2, baseY - h2 - 4);
+        ctx.fillText(fmtInt(r.tons), x2 + barW / 2, top2 - 4);
       });
 
       // Integrated Data Table right below X-axis (matches 4.x ธค.jpg!)
@@ -3303,21 +3345,16 @@
         const h1 = (d.alloc / maxTon) * plotH;
         const h2 = (d.actual / maxTon) * plotH;
 
-        v4TopRoundRectPath(ctx, x1, baseY - h1, barW, h1, 0);
-        ctx.fillStyle = "#1E5A8A";
-        ctx.fill();
-
-        v4TopRoundRectPath(ctx, x2, baseY - h2, barW, h2, 0);
-        ctx.fillStyle = "#5BB3C4";
-        ctx.fill();
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, "#1E5A8A", { pad: 2.5, maxH: plotH });
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, "#5BB3C4", { pad: 2.5, maxH: plotH });
 
         ctx.font = `700 12px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillStyle = "#1E5A8A";
-        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, baseY - h1 - 4);
+        ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, top1 - 4);
         ctx.fillStyle = "#2E8191";
-        ctx.fillText(fmtInt(d.actual), x2 + barW / 2, baseY - h2 - 4);
+        ctx.fillText(fmtInt(d.actual), x2 + barW / 2, top2 - 4);
 
         // Angled channel label on X-axis (clean, never overlaps)
         ctx.save();
