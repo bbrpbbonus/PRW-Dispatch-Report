@@ -432,7 +432,67 @@
     }
     .report-card.unselected { opacity: 0.62; }
     .view-tabs-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .select-quick-btns { display: flex; gap: 6px; align-items: center; }
+    .select-dropdown-wrap { position: relative; display: inline-block; }
+    .select-dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #9ECBB7;
+      background: #F4FAF7;
+      color: #0E6B47;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .select-dropdown-btn:hover { background: #EAF3EF; }
+    .select-dropdown-menu {
+      position: absolute;
+      /* right: 0; */
+      left: 0;
+      top: calc(100% + 6px);
+      z-index: 60;
+      /* min-width: 290px; */
+      min-width: 235px;
+      max-width: 360px;
+      max-height: 340px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #C6DFD4;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(26, 36, 32, 0.14);
+      padding: 6px;
+    }
+    .select-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .select-dd-item:hover { background: #F4FAF7; }
+    .select-dd-item.all-item {
+      font-weight: 700;
+      color: #0E6B47;
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px 7px 0 0;
+      margin-bottom: 4px;
+      padding-bottom: 9px;
+    }
+    .select-dd-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #0E6B47;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
     .line-groups-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
     .line-group-row {
       display: flex;
@@ -444,7 +504,27 @@
       border: 1px solid var(--border);
       font-size: 12.5px;
     }
-    .line-group-row .lg-name { font-weight: 700; color: #0E6B47; min-width: 110px; }
+    .line-group-row .lg-name-input {
+      width: 145px;
+      padding: 4px 8px;
+      border: 1px solid #DCE5E1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0E6B47;
+      background: #FFFFFF;
+    }
+    .line-group-row .lg-default-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EAF3EF;
+      border: 1px solid #C6DFD4;
+      color: #0E6B47;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
     .line-group-row .lg-id { flex: 1; color: var(--muted); font-family: monospace; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
     .line-group-add-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: center; }
     .canvas-scroll {
@@ -607,9 +687,9 @@
           <button class="tab-btn" data-tab="report4" type="button">รูปที่ 4: Service Level ช่องทางขาย</button>
           <button class="tab-btn" data-tab="report5" type="button">รูปที่ 5: จ่ายสินค้ารายชั่วโมง</button>
         </div>
-        <div class="select-quick-btns">
-          <button id="btnSelectAllReports" class="btn btn-outline btn-sm" type="button">✓ เลือกทั้งหมด</button>
-          <button id="btnUnselectAllReports" class="btn btn-outline btn-sm" type="button">✕ ไม่เลือกเลย</button>
+        <div id="reportSelectDropdown" class="select-dropdown-wrap">
+          <button id="btnToggleReportSelectMenu" class="select-dropdown-btn" type="button">☑️ เลือกรูปส่ง/Export: ทั้งหมด ▾</button>
+          <div id="reportSelectMenu" class="select-dropdown-menu hidden"></div>
         </div>
       </div>
 
@@ -798,6 +878,7 @@
       activeTab: "all",
       activeTaskController: null,
       modalLineGroups: [],
+      modalDefaultGroupId: "",
     };
 
     // =========================================================================
@@ -3453,6 +3534,56 @@
       updateSelectionButtons();
     }
 
+    function renderReportSelectDropdown() {
+      const menu = $("reportSelectMenu");
+      if (!menu) return;
+      const allJobs = getDynamicExportJobs();
+      const checkedCids = new Set(
+        [...document.querySelectorAll(".report-select-chk:checked")].map((el) => el.dataset.cid)
+      );
+      const allChecked = allJobs.length > 0 && allJobs.every(([cid]) => checkedCids.has(cid));
+      const someChecked = allJobs.some(([cid]) => checkedCids.has(cid));
+
+      menu.innerHTML = "";
+
+      // "Select All" row at top
+      const allLbl = document.createElement("label");
+      allLbl.className = "select-dd-item all-item";
+      const allChk = document.createElement("input");
+      allChk.type = "checkbox";
+      allChk.checked = allChecked;
+      allChk.indeterminate = !allChecked && someChecked;
+      allChk.addEventListener("change", () => setAllReportsSelected(allChk.checked));
+      const allSpan = document.createElement("span");
+      allSpan.textContent = `เลือกทั้งหมด (${checkedCids.size}/${allJobs.length} รูป)`;
+      allLbl.appendChild(allChk);
+      allLbl.appendChild(allSpan);
+      menu.appendChild(allLbl);
+
+      // Individual report rows
+      allJobs.forEach(([cid, , caption]) => {
+        const lbl = document.createElement("label");
+        lbl.className = "select-dd-item";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = checkedCids.has(cid);
+        chk.addEventListener("change", () => {
+          const cardChk = document.querySelector(`.report-select-chk[data-cid="${cid}"]`);
+          if (cardChk) {
+            cardChk.checked = chk.checked;
+            const card = cardChk.closest(".report-card");
+            if (card) card.classList.toggle("unselected", !chk.checked);
+          }
+          updateSelectionButtons();
+        });
+        const span = document.createElement("span");
+        span.textContent = caption || cid;
+        lbl.appendChild(chk);
+        lbl.appendChild(span);
+        menu.appendChild(lbl);
+      });
+    }
+
     function updateSelectionButtons() {
       const hasData = state.report && !state.report.empty;
       const total = hasData ? getDynamicExportJobs().length : 0;
@@ -3462,6 +3593,15 @@
       $("btnSendLine").disabled = noneSelected;
       $("btnExportAllPng").disabled = noneSelected;
       $("btnExportAllJpg").disabled = noneSelected;
+
+      const ddBtn = $("btnToggleReportSelectMenu");
+      if (ddBtn) {
+        if (!hasData) ddBtn.textContent = "☑️ เลือกรูปส่ง/Export ▾";
+        else if (sel === total) ddBtn.textContent = `☑️ เลือกรูปส่ง/Export: ทั้งหมด (${sel}/${total}) ▾`;
+        else if (sel === 0) ddBtn.textContent = `☑️ เลือกรูปส่ง/Export: ยังไม่เลือก (0/${total}) ▾`;
+        else ddBtn.textContent = `☑️ เลือกรูปส่ง/Export: ${sel}/${total} รูป ▾`;
+      }
+      renderReportSelectDropdown();
 
       if (!hasData) {
         $("btnSendLine").textContent = "ส่งเข้า LINE (Auto)";
@@ -3524,15 +3664,19 @@
       const cfg = rawCfg && typeof rawCfg === "object" ? { ...rawCfg } : {};
       let groups = Array.isArray(cfg.groups) ? cfg.groups.filter((g) => g && g.name) : [];
       if (!groups.length) {
-        groups = [{ id: "g_default", name: "ห้องหลัก (Default)", targetId: (cfg.targetId || "").trim() }];
+        groups = [{ id: "g_default", name: "ห้องหลัก", targetId: (cfg.targetId || "").trim() }];
       }
-      const selectedGroupId = groups.some((g) => g.id === cfg.selectedGroupId) ? cfg.selectedGroupId : groups[0].id;
+      const defaultGroupId = groups.some((g) => g.id === cfg.defaultGroupId)
+        ? cfg.defaultGroupId
+        : (groups.some((g) => g.id === cfg.selectedGroupId) ? cfg.selectedGroupId : groups[0].id);
+      const selectedGroupId = groups.some((g) => g.id === cfg.selectedGroupId) ? cfg.selectedGroupId : defaultGroupId;
       return {
         relayUrl: cfg.relayUrl || "",
         secret: cfg.secret || "",
         imgFormat: cfg.imgFormat || "jpeg",
         sendMode: cfg.sendMode || "carousel",
         groups,
+        defaultGroupId,
         selectedGroupId,
       };
     }
@@ -3550,20 +3694,31 @@
     }
     function getSelectedLineGroup(cfg) {
       const c = cfg || loadLineConfig();
-      return c.groups.find((g) => g.id === c.selectedGroupId) || c.groups[0] || { id: "g_default", name: "ห้องหลัก", targetId: "" };
+      return c.groups.find((g) => g.id === c.selectedGroupId)
+        || c.groups.find((g) => g.id === c.defaultGroupId)
+        || c.groups[0]
+        || { id: "g_default", name: "ห้องหลัก", targetId: "" };
     }
-    function renderLineGroupSelector() {
+    function renderLineGroupSelector(forceDefault = false) {
       const cfg = loadLineConfig();
       const sel = $("selLineGroup");
       if (!sel) return;
+      const activeId = forceDefault ? cfg.defaultGroupId : cfg.selectedGroupId;
+      if (forceDefault && cfg.selectedGroupId !== cfg.defaultGroupId) {
+        cfg.selectedGroupId = cfg.defaultGroupId;
+        saveLineConfig(cfg);
+      }
       sel.innerHTML = "";
       for (const g of cfg.groups) {
         const opt = document.createElement("option");
         opt.value = g.id;
-        opt.textContent = `ห้อง: ${g.name}`;
-        if (g.id === cfg.selectedGroupId) opt.selected = true;
+        opt.textContent = g.id === cfg.defaultGroupId ? `ห้อง: ${g.name} ★` : `ห้อง: ${g.name}`;
+        if (g.id === activeId) opt.selected = true;
         sel.appendChild(opt);
       }
+    }
+    function escapeAttr(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
     function renderLineGroupsModalList() {
       const wrap = $("lineGroupsList");
@@ -3572,19 +3727,36 @@
         wrap.innerHTML = `<div class="badge-note" style="padding:6px;">ยังไม่มีรายการห้อง — เพิ่มห้องด้านล่างได้เลย</div>`;
         return;
       }
+      if (!state.modalLineGroups.some((g) => g.id === state.modalDefaultGroupId)) {
+        state.modalDefaultGroupId = state.modalLineGroups[0].id;
+      }
       wrap.innerHTML = state.modalLineGroups
-        .map((g, idx) => `
-          <div class="line-group-row">
-            <span class="lg-name">💬 ${g.name}</span>
-            <span class="lg-id">${g.targetId || "(ใช้ค่าเริ่มต้นใน Apps Script)"}</span>
+        .map((g, idx) => {
+          const isDef = g.id === state.modalDefaultGroupId;
+          return `
+          <div class="line-group-row" style="${isDef ? "background:#F2F9F5;border-color:#9ECBB7;" : ""}">
+            <input type="radio" name="defaultLineGroup" title="ตั้งเป็นห้อง Default" style="accent-color:#0E6B47;cursor:pointer;" ${isDef ? "checked" : ""} onchange="setModalDefaultLineGroup('${g.id}')" />
+            <input type="text" class="lg-name-input" value="${escapeAttr(g.name)}" oninput="renameModalLineGroup(${idx}, this.value)" title="แก้ชื่อห้องได้" />
+            ${isDef ? `<span class="lg-default-badge">★ Default</span>` : ""}
+            <span class="lg-id" title="${escapeAttr(g.targetId || "(ใช้ค่าเริ่มต้นใน Apps Script)")}">${escapeAttr(g.targetId || "(ใช้ค่าเริ่มต้นใน Apps Script)")}</span>
             <button class="btn-link danger" type="button" onclick="removeModalLineGroup(${idx})" ${state.modalLineGroups.length <= 1 ? "disabled" : ""}>ลบ</button>
-          </div>
-        `)
+          </div>`;
+        })
         .join("");
+    }
+    function setModalDefaultLineGroup(id) {
+      state.modalDefaultGroupId = id;
+      renderLineGroupsModalList();
+    }
+    function renameModalLineGroup(idx, newName) {
+      if (state.modalLineGroups[idx]) state.modalLineGroups[idx].name = newName;
     }
     function removeModalLineGroup(idx) {
       if (state.modalLineGroups.length <= 1) return;
-      state.modalLineGroups.splice(idx, 1);
+      const removed = state.modalLineGroups.splice(idx, 1)[0];
+      if (removed && removed.id === state.modalDefaultGroupId) {
+        state.modalDefaultGroupId = state.modalLineGroups[0]?.id || "";
+      }
       renderLineGroupsModalList();
     }
     function addModalLineGroup() {
@@ -3608,6 +3780,7 @@
       $("inpLineSecret").value = cfg.secret || "";
       $("selLineImgFormat").value = cfg.imgFormat || "jpeg";
       state.modalLineGroups = cfg.groups.map((g) => ({ ...g }));
+      state.modalDefaultGroupId = cfg.defaultGroupId;
       renderLineGroupsModalList();
       $("lineModal").classList.remove("hidden");
     }
@@ -3970,9 +4143,9 @@
       $("btnExportAllJpg").addEventListener("click", () => exportAll("jpeg"));
       $("btnSendLine").addEventListener("click", sendReportsToLine);
 
-      // Sync LINE Group & send mode selectors in Topbar
+      // Sync LINE Group (always start on chosen Default room) & send mode selectors in Topbar
       const initLineCfg = loadLineConfig();
-      renderLineGroupSelector();
+      renderLineGroupSelector(true);
       $("selLineGroup").addEventListener("change", () => {
         const cur = loadLineConfig();
         cur.selectedGroupId = $("selLineGroup").value;
@@ -3993,8 +4166,14 @@
         );
       });
 
-      $("btnSelectAllReports").addEventListener("click", () => setAllReportsSelected(true));
-      $("btnUnselectAllReports").addEventListener("click", () => setAllReportsSelected(false));
+      $("btnToggleReportSelectMenu").addEventListener("click", (e) => {
+        e.stopPropagation();
+        $("reportSelectMenu").classList.toggle("hidden");
+      });
+      $("reportSelectMenu").addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", () => {
+        $("reportSelectMenu").classList.add("hidden");
+      });
 
       $("btnAddLineGroup").addEventListener("click", addModalLineGroup);
       $("btnOpenLineSettings").addEventListener("click", openLineModal);
@@ -4005,17 +4184,24 @@
         // Also capture any unsaved text typed into the "Add group" inputs
         if ($("inpNewGroupName").value.trim()) addModalLineGroup();
         const cur = loadLineConfig();
+        const cleanedGroups = (state.modalLineGroups.length ? state.modalLineGroups : cur.groups)
+          .map((g, i) => ({ ...g, name: (g.name || "").trim() || `ห้องที่ ${i + 1}` }));
+        const newDefId = cleanedGroups.some((g) => g.id === state.modalDefaultGroupId)
+          ? state.modalDefaultGroupId
+          : cleanedGroups[0].id;
         saveLineConfig({
           ...cur,
           relayUrl: $("inpLineRelayUrl").value.trim(),
           secret: $("inpLineSecret").value.trim(),
           sendMode: $("selLineSendMode").value,
           imgFormat: $("selLineImgFormat").value,
-          groups: state.modalLineGroups.length ? state.modalLineGroups : cur.groups,
+          groups: cleanedGroups,
+          defaultGroupId: newDefId,
+          selectedGroupId: newDefId,
         });
-        renderLineGroupSelector();
+        renderLineGroupSelector(true);
         closeLineModal();
-        showStatus("บันทึกการตั้งค่า LINE และรายการห้องเรียบร้อยแล้ว");
+        showStatus("บันทึกการตั้งค่า LINE และห้อง Default เรียบร้อยแล้ว");
       });
 
       $("selMonth").addEventListener("change", () => {
