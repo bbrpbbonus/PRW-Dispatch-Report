@@ -2560,49 +2560,50 @@
       rows.forEach((r, idx) => {
         const isLast = idx === rows.length - 1;
         if (isLast) {
-          ctx.fillStyle = "#EAF3EF";
+          ctx.fillStyle = "#FBF6EA";
           ctx.fillRect(leftX, curY, leftW, rowH);
+          ctx.fillStyle = V5_THEME.accent;
+          ctx.fillRect(leftX, curY, 4.5, rowH);
+          ctx.strokeStyle = "#E6D3A7";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(leftX, curY + 0.5); ctx.lineTo(leftX + leftW, curY + 0.5); ctx.stroke();
         } else if (idx % 2 === 1) {
           ctx.fillStyle = "#FAFDFB";
           ctx.fillRect(leftX, curY, lX[3] - leftX, rowH);
         }
-        ctx.strokeStyle = "#EDF2EF";
+        ctx.strokeStyle = isLast ? "#E6D3A7" : "#EDF2EF";
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(leftX, curY + rowH); ctx.lineTo(leftX + leftW, curY + rowH); ctx.stroke();
 
         const midY = curY + rowH / 2;
         ctx.textBaseline = "middle";
-        if (isLast) {
-          v4DrawPill(ctx, lX[0] + lCols[0] / 2, midY, String(r.day), V5_THEME.accent, "#FFFFFF", 13.5);
-        } else {
-          ctx.textAlign = "center";
-          ctx.font = `600 15px ${V5_FONT}`;
-          ctx.fillStyle = V5_THEME.inkSub;
-          ctx.fillText(String(r.day), lX[0] + lCols[0] / 2, midY);
-        }
+        ctx.textAlign = "center";
+        ctx.font = `${isLast ? "700 16px" : "600 15px"} ${V5_FONT}`;
+        ctx.fillStyle = isLast ? "#8C6B28" : V5_THEME.inkSub;
+        ctx.fillText(String(r.day), lX[0] + lCols[0] / 2, midY);
 
         const vals = [fmtInt(r.chill), fmtInt(r.frozen), fmtInt(r.total)];
         ctx.textAlign = "right";
         vals.forEach((v, vi) => {
           const ci = vi + 1;
           const bold = isLast || ci === 3;
-          ctx.font = `${bold ? "700" : "500"} 15.5px ${V5_FONT}`;
-          ctx.fillStyle = (ci === 3 || isLast) ? V5_THEME.primaryDark : V5_THEME.ink;
+          ctx.font = `${bold ? "700" : "500"} ${isLast ? 16 : 15.5}px ${V5_FONT}`;
+          ctx.fillStyle = isLast ? (ci === 3 ? V5_THEME.primaryDark : "#7A5B1E") : (ci === 3 ? V5_THEME.primaryDark : V5_THEME.ink);
           ctx.fillText(v, lX[ci] + lCols[ci] - 24, midY);
         });
         curY += rowH;
       });
 
-      // Left Total Row (v9 mint tint + left emerald accent bar)
-      ctx.fillStyle = "#85C79A";
+      // Left Total Row (Deep Executive Forest-Charcoal footer — distinct from latest day, never clashes)
+      ctx.fillStyle = "#1F2D27";
       ctx.fillRect(leftX, curY, leftW, totalRowH);
-      ctx.fillStyle = V5_THEME.primary;
+      ctx.fillStyle = "#3FA37B";
       ctx.fillRect(leftX, curY + 6, 4.5, totalRowH - 12);
 
       const totMidY = curY + totalRowH / 2;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = V5_THEME.primaryDark;
+      ctx.fillStyle = "#FFFFFF";
       ctx.font = `700 15.5px ${V5_FONT}`;
       ctx.fillText("รวม", lX[0] + lCols[0] / 2, totMidY);
 
@@ -2611,7 +2612,7 @@
       lTotVals.forEach((v, vi) => {
         const ci = vi + 1;
         ctx.font = `700 16px ${V5_FONT}`;
-        ctx.fillStyle = ci === 3 ? V5_THEME.primary : V5_THEME.ink;
+        ctx.fillStyle = ci === 3 ? "#86EFAC" : "#FFFFFF";
         ctx.fillText(v, lX[ci] + lCols[ci] - 24, totMidY);
       });
       ctx.restore();
@@ -2659,13 +2660,18 @@
       rows.forEach((r, idx) => {
         const isLast = idx === rows.length - 1;
         if (isLast) {
-          ctx.fillStyle = "#EAF3EF";
+          ctx.fillStyle = "#FBF6EA";
           ctx.fillRect(rightX, curY, rightW, rowH);
+          ctx.fillStyle = V5_THEME.accent;
+          ctx.fillRect(rightX, curY, 4.5, rowH);
+          ctx.strokeStyle = "#E6D3A7";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(rightX, curY + 0.5); ctx.lineTo(rightX + rightW, curY + 0.5); ctx.stroke();
         } else if (idx % 2 === 1) {
           ctx.fillStyle = "#FAFDFB";
           ctx.fillRect(rightX, curY, rightW, rowH);
         }
-        ctx.strokeStyle = "#EDF2EF";
+        ctx.strokeStyle = isLast ? "#E6D3A7" : "#EDF2EF";
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(rightX, curY + rowH); ctx.lineTo(rightX + rightW, curY + rowH); ctx.stroke();
 
@@ -2674,17 +2680,17 @@
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         vals.forEach((v, i) => {
-          ctx.font = `${isLast ? "700" : "500"} 15.5px ${V5_FONT}`;
-          ctx.fillStyle = isLast ? V5_THEME.primaryDark : V5_THEME.ink;
+          ctx.font = `${isLast ? "700 16px" : "500 15.5px"} ${V5_FONT}`;
+          ctx.fillStyle = isLast ? "#7A5B1E" : V5_THEME.ink;
           ctx.fillText(v, rX[i] + rCols[i] - 26, midY);
         });
         curY += rowH;
       });
 
       // Right Total Row (aligned identically with Left Total Row)
-      ctx.fillStyle = "#85C79A";
+      ctx.fillStyle = "#1F2D27";
       ctx.fillRect(rightX, curY, rightW, totalRowH);
-      ctx.fillStyle = V5_THEME.primary;
+      ctx.fillStyle = "#3FA37B";
       ctx.fillRect(rightX, curY + 6, 4.5, totalRowH - 12);
 
       const rTotVals = [fmtInt(tot.trucks), fmtInt(tot.so), fmtInt(tot.sku), fmtInt(tot.cv)];
@@ -2692,7 +2698,7 @@
       ctx.textBaseline = "middle";
       rTotVals.forEach((v, i) => {
         ctx.font = `700 16px ${V5_FONT}`;
-        ctx.fillStyle = V5_THEME.ink;
+        ctx.fillStyle = "#FFFFFF";
         ctx.fillText(v, rX[i] + rCols[i] - 26, totMidY);
       });
       ctx.restore();

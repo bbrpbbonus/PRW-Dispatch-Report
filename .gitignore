@@ -4,10 +4,11 @@ Thumbs.db
 ~$*.xlsx
 *.tmp
 
-# Company data, manual reference files & local history snapshots
+# Company data, manual reference files & local history/config snapshots
 report manaul/
 *.xlsx
 PRW_Dispatch_History*.json
+config.md
 
 # Reference file from separate Production project
 PRW_Report_Dashboard_v9.html
