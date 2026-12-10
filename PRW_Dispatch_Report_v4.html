@@ -2033,7 +2033,7 @@
     // 5. PRW Minimal Design System (ported directly from PRW Report v9)
     // =========================================================================
     const V5_FONT = '"-apple-system", "BlinkMacSystemFont", "Segoe UI", "Sukhumvit Set", "Tahoma", "Sarabun", sans-serif';
-    const V5_THEME = {
+    const V5_THEME_PRW = {
       primary: "#0E6B47",
       primaryDark: "#0A5236",
       primarySoft: "#2E8B67",
@@ -2066,7 +2066,75 @@
       chillBarLast: "#0E6B47",
       frozenBar: "#9DC5E8",
       frozenBarLast: "#1D6FA5",
+      // Per-report theme tokens (PRW Emerald)
+      r1HdrBg: "#F2F7F4", r1HdrBorder: "#C6DFD4", r1HdrLine: "#D4E5DD",
+      r1ColTint: "rgba(234, 243, 239, 0.55)",
+      r1WeekMarkBg: "#FEF9C3", r1WeekMarkBorder: "#FDE047",
+      r1LastBg: "#E6F4EC", r1LastAccent: "#0E6B47", r1LastBorder: "#B4DBC8", r1LastText: "#0B5337",
+      r1TotalBg: "#1F2D27", r1TotalAccent: "#3FA37B", r1TotalHighlight: "#86EFAC",
+      r2FrozenPillBg: "#EFF6FF", r2FrozenPillBorder: "#93C5FD", r2FrozenPillFg: "#153E63", r2FrozenPillLastBg: "#1D6FA5",
+      r3Alloc: "#2E8B67", r3AllocLast: "#0E6B47", r3AllocText: "#0E6B47",
+      r3Actual: "#94A3B8", r3ActualLast: "#64748B", r3ActualText: "#475569",
+      r4HdrAccent: "#1E5A8A", r4Alloc: "#1E5A8A", r4AllocText: "#1E5A8A", r4Actual: "#5BB3C4", r4ActualText: "#2E8191",
+      r5HdrAccent: "#C5A059", r5Truck: "#4F63AC", r5TruckText: "#3B4D8F", r5Ton: "#D4A359", r5TonText: "#8C6B28",
+      r5TblHdrBg: "#F2F7F4", r5TblSumBg: "#EAF3EF",
+      track0Last: "#D6E7DF", track1Last: "#E6F2EC", track2Last: "#EEF7F3", trackBorderLast: "#9ECBB7",
+      shadowLast: "rgba(14, 107, 71, 0.25)",
     };
+
+    const V5_THEME_BANGKLA = {
+      primary: "#1E40AF",
+      primaryDark: "#1E3A8A",
+      primarySoft: "#2563EB",
+      secondary: "#EFF6FF",
+      secondaryBorder: "#BFDBFE",
+      accent: "#EA580C",
+      accentBg: "#FFF7ED",
+      accentBorder: "#FED7AA",
+      accentText: "#C2410C",
+      outerBg: "#F8FAFC",
+      cardBg: "#FFFFFF",
+      cardBorder: "#DBE4F0",
+      ink: "#0F172A",
+      inkSub: "#334155",
+      inkMuted: "#64748B",
+      grid: "#E2E8F0",
+      hdrDark: "#1E40AF",
+      hdrSub: "#1E3A8A",
+      hdrLatest: "#EA580C",
+      latestColBg: "#EFF6FF",
+      subBg: "#F1F5F9",
+      grandBg: "#172554",
+      capRed: "#C2410C",
+      avgLine: "#D97706",
+      avgBg: "#FFFBEB",
+      avgBorder: "#FCD34D",
+      blueDark: "#5B21B6",
+      blueLight: "#A78BFA",
+      chillBar: "#60A5FA",
+      chillBarLast: "#1D4ED8",
+      frozenBar: "#C4B5FD",
+      frozenBarLast: "#6D28D9",
+      // Per-report theme tokens (Bangkla Royal Navy / Purple / Amber — ZERO green)
+      r1HdrBg: "#EFF6FF", r1HdrBorder: "#BFDBFE", r1HdrLine: "#DBEAFE",
+      r1ColTint: "rgba(239, 246, 255, 0.72)",
+      r1WeekMarkBg: "#FEF9C3", r1WeekMarkBorder: "#FDE047",
+      r1LastBg: "#DBEAFE", r1LastAccent: "#1E40AF", r1LastBorder: "#93C5FD", r1LastText: "#1E3A8A",
+      r1TotalBg: "#172554", r1TotalAccent: "#60A5FA", r1TotalHighlight: "#93C5FD",
+      r2FrozenPillBg: "#F5F3FF", r2FrozenPillBorder: "#C4B5FD", r2FrozenPillFg: "#5B21B6", r2FrozenPillLastBg: "#6D28D9",
+      r3Alloc: "#2563EB", r3AllocLast: "#1E40AF", r3AllocText: "#1E40AF",
+      r3Actual: "#94A3B8", r3ActualLast: "#64748B", r3ActualText: "#475569",
+      r4HdrAccent: "#5B21B6", r4Alloc: "#5B21B6", r4AllocText: "#5B21B6", r4Actual: "#A78BFA", r4ActualText: "#6D28D9",
+      r5HdrAccent: "#D97706", r5Truck: "#D97706", r5TruckText: "#B45309", r5Ton: "#2563EB", r5TonText: "#1E40AF",
+      r5TblHdrBg: "#EFF6FF", r5TblSumBg: "#EFF6FF",
+      track0Last: "#DBEAFE", track1Last: "#EFF6FF", track2Last: "#F8FAFC", trackBorderLast: "#93C5FD",
+      shadowLast: "rgba(30, 64, 175, 0.24)",
+    };
+
+    let V5_THEME = V5_THEME_PRW;
+    function syncActiveTheme() {
+      V5_THEME = state.activePlant === "bangkla" ? V5_THEME_BANGKLA : V5_THEME_PRW;
+    }
 
     const V5_LAYOUT = {
       outerPad: 18,
@@ -2165,9 +2233,13 @@
     function v4DrawKpiStrip(ctx, x, y, w, h, cards) {
       if (!cards || !cards.length) return;
       const gap = 12;
-      const cw = (w - gap * (cards.length - 1)) / cards.length;
-      cards.forEach((c, i) => {
-        const cx = x + i * (cw + gap);
+      const availW = w - gap * (cards.length - 1);
+      const totalWeight = cards.reduce((s, c) => s + (c.weight > 0 ? c.weight : 1), 0);
+      let curX = x;
+      cards.forEach((c) => {
+        const cw = (availW * (c.weight > 0 ? c.weight : 1)) / totalWeight;
+        const cx = curX;
+        curX += cw + gap;
         v4RoundRectPath(ctx, cx, y, cw, h, 10);
         ctx.fillStyle = c.highlightBg || V5_THEME.outerBg;
         ctx.fill();
@@ -2179,20 +2251,73 @@
         ctx.fillStyle = c.accent || V5_THEME.primary;
         ctx.fill();
 
-        ctx.fillStyle = V5_THEME.inkMuted;
-        ctx.font = `600 11.5px ${V5_FONT}`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText(c.label || "", cx + 15, y + 8);
+        if (Array.isArray(c.columns) && c.columns.length) {
+          const padL = 18;
+          const padR = 14;
+          const innerW = cw - padL - padR;
+          const colW = innerW / c.columns.length;
+          c.columns.forEach((col, j) => {
+            const colX = cx + padL + j * colW;
+            if (j > 0) {
+              ctx.strokeStyle = V5_THEME.cardBorder;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(colX - 10, y + 12);
+              ctx.lineTo(colX - 10, y + h - 12);
+              ctx.stroke();
+            }
+            const tx = j > 0 ? colX + 6 : colX;
+            const maxColTextW = colW - (j > 0 ? 18 : 16);
 
-        ctx.fillStyle = c.valueColor || V5_THEME.ink;
-        ctx.font = `700 20px ${V5_FONT}`;
-        ctx.fillText(c.value || "-", cx + 15, y + 24);
+            ctx.fillStyle = V5_THEME.inkMuted;
+            ctx.font = `600 11.5px ${V5_FONT}`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(col.label || "", tx, y + 8);
 
-        if (c.sub) {
-          ctx.fillStyle = c.subColor || V5_THEME.inkMuted;
-          ctx.font = `500 11px ${V5_FONT}`;
-          ctx.fillText(c.sub, cx + 15, y + h - 16);
+            ctx.fillStyle = col.valueColor || V5_THEME.ink;
+            const valText = col.value || "-";
+            let valSize = 20;
+            ctx.font = `700 ${valSize}px ${V5_FONT}`;
+            while (valSize > 14 && ctx.measureText(valText).width > maxColTextW) {
+              valSize -= 0.5;
+              ctx.font = `700 ${valSize}px ${V5_FONT}`;
+            }
+            ctx.fillText(valText, tx, y + 24 + (20 - valSize) * 0.35);
+
+            if (col.sub) {
+              ctx.fillStyle = col.subColor || V5_THEME.inkMuted;
+              ctx.font = `500 11px ${V5_FONT}`;
+              ctx.fillText(col.sub, tx, y + h - 16);
+            }
+          });
+        } else {
+          ctx.fillStyle = V5_THEME.inkMuted;
+          ctx.font = `600 11.5px ${V5_FONT}`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillText(c.label || "", cx + 15, y + 8);
+
+          ctx.fillStyle = c.valueColor || V5_THEME.ink;
+          const valText = c.value || "-";
+          let valSize = 20;
+          ctx.font = `700 ${valSize}px ${V5_FONT}`;
+          while (valSize > 14 && ctx.measureText(valText).width > cw - 28) {
+            valSize -= 0.5;
+            ctx.font = `700 ${valSize}px ${V5_FONT}`;
+          }
+          ctx.fillText(valText, cx + 15, y + 24 + (20 - valSize) * 0.35);
+
+          if (c.sub) {
+            ctx.fillStyle = c.subColor || V5_THEME.inkMuted;
+            let subSize = 11;
+            ctx.font = `500 ${subSize}px ${V5_FONT}`;
+            while (subSize > 9 && ctx.measureText(c.sub).width > cw - 24) {
+              subSize -= 0.5;
+              ctx.font = `500 ${subSize}px ${V5_FONT}`;
+            }
+            ctx.fillText(c.sub, cx + 15, y + h - 16);
+          }
         }
       });
     }
@@ -2215,17 +2340,58 @@
       ctx.fillText(text, cx, cy + 0.5);
     }
 
-    function v5DrawAvgDashedLine(ctx, plotX, plotW, y, labelText) {
+    function v5DrawAvgDashedLine(ctx, plotX, plotW, y, labelText, side = "left") {
       ctx.save();
       ctx.strokeStyle = V5_THEME.avgLine;
       ctx.lineWidth = 1.8;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.moveTo(plotX + 98, y);
+      ctx.moveTo(plotX, y);
       ctx.lineTo(plotX + plotW, y);
       ctx.stroke();
       ctx.restore();
-      v4DrawPill(ctx, plotX + 48, y, labelText, V5_THEME.avgBg, V5_THEME.avgLine, 11.5, V5_THEME.avgBorder);
+
+      const fontSize = 11.5;
+      ctx.font = `700 ${fontSize}px ${V5_FONT}`;
+      const pw = Math.max(36, ctx.measureText(labelText).width + 14);
+      const ph = 21;
+      const r = 5;
+      const ptr = 5;
+
+      ctx.save();
+      ctx.fillStyle = V5_THEME.avgLine;
+      if (side === "right") {
+        const bx = plotX + plotW + ptr + 1;
+        const by = y - ph / 2;
+        v4RoundRectPath(ctx, bx, by, pw, ph, r);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(plotX + plotW + 1, y);
+        ctx.lineTo(bx + 1, y - 4.5);
+        ctx.lineTo(bx + 1, y + 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, bx + pw / 2, y + 0.5);
+      } else {
+        const bx = plotX - ptr - 1 - pw;
+        const by = y - ph / 2;
+        v4RoundRectPath(ctx, bx, by, pw, ph, r);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(plotX - 1, y);
+        ctx.lineTo(bx + pw - 1, y - 4.5);
+        ctx.lineTo(bx + pw - 1, y + 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, bx + pw / 2, y + 0.5);
+      }
+      ctx.restore();
     }
 
     function v6DrawCalloutBadge(ctx, cx, tipY, text, bg, fg, fontSize = 12.5, borderColor = null) {
@@ -2302,6 +2468,18 @@
       const rawTotalH = rawHeights.reduce((a, b) => a + b, 0);
       const scale = rawTotalH > maxInnerH ? maxInnerH / rawTotalH : 1;
       const heights = rawHeights.map((h) => h * scale);
+      // Ensure any non-zero segment (e.g. Frozen = 1 ton) has a clearly visible colored band (>= 6px)
+      const minVisH = 6;
+      heights.forEach((h, idx) => {
+        if (Math.round(segs[idx].val) > 0 && h < minVisH) {
+          heights[idx] = minVisH;
+        }
+      });
+      const sumAdjH = heights.reduce((a, b) => a + b, 0);
+      if (sumAdjH > maxInnerH && sumAdjH > 0) {
+        const shrink = maxInnerH / sumAdjH;
+        for (let k = 0; k < heights.length; k++) heights[k] *= shrink;
+      }
       const totalH = heights.reduce((a, b) => a + b, 0);
       const topY = innerBaseY - totalH;
 
@@ -2313,12 +2491,12 @@
       ctx.save();
       v4RoundRectPath(ctx, bx, trackY, barW, trackH, 0);
       const trackGrad = ctx.createLinearGradient(bx, trackY, bx + barW, trackY);
-      trackGrad.addColorStop(0, isLast ? "#D6E7DF" : "#E5ECE9");
-      trackGrad.addColorStop(0.4, isLast ? "#E6F2EC" : "#F0F5F3");
-      trackGrad.addColorStop(1, isLast ? "#EEF7F3" : "#F6F9F8");
+      trackGrad.addColorStop(0, isLast ? V5_THEME.track0Last : "#E5ECE9");
+      trackGrad.addColorStop(0.4, isLast ? V5_THEME.track1Last : "#F0F5F3");
+      trackGrad.addColorStop(1, isLast ? V5_THEME.track2Last : "#F6F9F8");
       ctx.fillStyle = trackGrad;
       ctx.fill();
-      ctx.strokeStyle = isLast ? "#9ECBB7" : "#D4DFDA";
+      ctx.strokeStyle = isLast ? V5_THEME.trackBorderLast : "#D4DFDA";
       ctx.lineWidth = isLast ? 1.3 : 1;
       ctx.stroke();
       ctx.restore();
@@ -2326,7 +2504,7 @@
       if (totalVal <= 0 || !segs.length) return baseY;
 
       ctx.save();
-      ctx.shadowColor = isLast ? "rgba(14, 107, 71, 0.25)" : "rgba(26, 36, 32, 0.16)";
+      ctx.shadowColor = isLast ? V5_THEME.shadowLast : "rgba(26, 36, 32, 0.16)";
       ctx.shadowBlur = 7;
       ctx.shadowOffsetX = 1;
       ctx.shadowOffsetY = 2.5;
@@ -2345,7 +2523,7 @@
         ctx.fillRect(innerX, curY - sh, innerW, sh + 0.6);
         if (si > 0) {
           ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-          ctx.fillRect(innerX, curY - 1, innerW, 2);
+          ctx.fillRect(innerX, curY - 0.5, innerW, 1);
         }
         curY -= sh;
       });
@@ -2377,10 +2555,10 @@
             const badgeY = trackY - 11 - aboveOffset;
             v4DrawPill(
               ctx, cx, badgeY, lbl,
-              isLast ? "#1D6FA5" : "#EFF6FF",
-              isLast ? "#FFFFFF" : "#153E63",
+              isLast ? V5_THEME.r2FrozenPillLastBg : V5_THEME.r2FrozenPillBg,
+              isLast ? "#FFFFFF" : V5_THEME.r2FrozenPillFg,
               11,
-              isLast ? null : "#93C5FD"
+              isLast ? null : V5_THEME.r2FrozenPillBorder
             );
             aboveOffset += 20;
           }
@@ -2407,19 +2585,19 @@
       ctx.save();
       v4RoundRectPath(ctx, x, trackY, w, trackH, 0);
       const trackGrad = ctx.createLinearGradient(x, trackY, x + w, trackY);
-      trackGrad.addColorStop(0, isLast ? "#D6E7DF" : "#E5ECE9");
-      trackGrad.addColorStop(0.4, isLast ? "#E6F2EC" : "#F0F5F3");
-      trackGrad.addColorStop(1, isLast ? "#EEF7F3" : "#F6F9F8");
+      trackGrad.addColorStop(0, isLast ? V5_THEME.track0Last : "#E5ECE9");
+      trackGrad.addColorStop(0.4, isLast ? V5_THEME.track1Last : "#F0F5F3");
+      trackGrad.addColorStop(1, isLast ? V5_THEME.track2Last : "#F6F9F8");
       ctx.fillStyle = trackGrad;
       ctx.fill();
-      ctx.strokeStyle = isLast ? "#9ECBB7" : "#D4DFDA";
+      ctx.strokeStyle = isLast ? V5_THEME.trackBorderLast : "#D4DFDA";
       ctx.lineWidth = isLast ? 1.2 : 0.9;
       ctx.stroke();
       ctx.restore();
 
       // 2. Raised 3D inner bar with soft drop shadow
       ctx.save();
-      ctx.shadowColor = isLast ? "rgba(14, 107, 71, 0.24)" : "rgba(26, 36, 32, 0.16)";
+      ctx.shadowColor = isLast ? V5_THEME.shadowLast : "rgba(26, 36, 32, 0.16)";
       ctx.shadowBlur = pad >= 2.5 ? 6 : 4;
       ctx.shadowOffsetX = 0.8;
       ctx.shadowOffsetY = 2;
@@ -2535,7 +2713,7 @@
         {
           label: `ยอดจ่ายสะสม (${rows.length} วัน)`,
           value: `${fmtInt(tot.total)} ตัน`,
-          sub: `Chill ${fmtInt(tot.chill)} ตัน (${tot.total > 0 ? fmtDec(tot.chill / tot.total * 100, 1) : "0.0"}%) · Frozen ${fmtInt(tot.frozen)} ตัน`,
+          sub: `Chill ${fmtInt(tot.chill)} ตัน (${tot.total > 0 ? fmtDec(tot.chill / tot.total * 100, 1) : "0.0"}%) · Frozen ${fmtInt(tot.frozen)} ตัน (${tot.total > 0 ? fmtDec(tot.frozen / tot.total * 100, 1) : "0.0"}%)`,
           accent: V5_THEME.primary,
           valueColor: V5_THEME.primary,
           highlightBg: V5_THEME.secondary,
@@ -2592,8 +2770,8 @@
       for (let i = 0; i < lCols.length; i++) lX.push(lX[i] + lCols[i]);
 
       // Left Header Card
-      drawFloatingPanel(leftX, startY, leftW, hdrCardH, "#F2F7F4", "#C6DFD4");
-      ctx.strokeStyle = "#D4E5DD";
+      drawFloatingPanel(leftX, startY, leftW, hdrCardH, V5_THEME.r1HdrBg, V5_THEME.r1HdrBorder);
+      ctx.strokeStyle = V5_THEME.r1HdrLine;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(lX[1] + 8, startY + 35); ctx.lineTo(leftX + leftW - 14, startY + 35); ctx.stroke();
 
@@ -2608,35 +2786,43 @@
       ctx.fillStyle = V5_THEME.inkSub;
       ctx.fillText("Chill", lX[1] + lCols[1] / 2, startY + 55);
       ctx.fillText("Frozen", lX[2] + lCols[2] / 2, startY + 55);
-      // Sleek dark-green pill on "รวม" header (like v9 WK48 pill)
+      // Sleek pill on "รวม" header
       v4DrawPill(ctx, lX[3] + lCols[3] / 2, startY + 55, "รวม", V5_THEME.primary, "#FFFFFF", 15);
 
       // Left Body Card
-      drawFloatingPanel(leftX, bodyY, leftW, bodyCardH, "#FFFFFF", "#DCE5E1");
+      drawFloatingPanel(leftX, bodyY, leftW, bodyCardH, "#FFFFFF", V5_THEME.cardBorder);
       ctx.save();
       v4RoundRectPath(ctx, leftX, bodyY, leftW, bodyCardH, 12);
       ctx.clip();
 
       // Subtle column tint for "รวม" column
-      ctx.fillStyle = "rgba(234, 243, 239, 0.55)";
+      ctx.fillStyle = V5_THEME.r1ColTint;
       ctx.fillRect(lX[3], bodyY, lCols[3], rows.length * rowH);
 
       let curY = bodyY;
       rows.forEach((r, idx) => {
         const isLast = idx === rows.length - 1;
+        const isWeekMark = r.day % 7 === 0;
+
         if (isLast) {
-          ctx.fillStyle = "#FBF6EA";
+          ctx.fillStyle = V5_THEME.r1LastBg;
           ctx.fillRect(leftX, curY, leftW, rowH);
-          ctx.fillStyle = V5_THEME.accent;
+          ctx.fillStyle = V5_THEME.r1LastAccent;
           ctx.fillRect(leftX, curY, 4.5, rowH);
-          ctx.strokeStyle = "#E6D3A7";
+          ctx.strokeStyle = V5_THEME.r1LastBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(leftX, curY + 0.5); ctx.lineTo(leftX + leftW, curY + 0.5); ctx.stroke();
+        } else if (isWeekMark) {
+          ctx.fillStyle = V5_THEME.r1WeekMarkBg;
+          ctx.fillRect(leftX, curY, leftW, rowH);
+          ctx.strokeStyle = V5_THEME.r1WeekMarkBorder;
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(leftX, curY + 0.5); ctx.lineTo(leftX + leftW, curY + 0.5); ctx.stroke();
         } else if (idx % 2 === 1) {
-          ctx.fillStyle = "#FAFDFB";
+          ctx.fillStyle = V5_THEME.outerBg;
           ctx.fillRect(leftX, curY, lX[3] - leftX, rowH);
         }
-        ctx.strokeStyle = isLast ? "#E6D3A7" : "#EDF2EF";
+        ctx.strokeStyle = isLast ? V5_THEME.r1LastBorder : (isWeekMark ? V5_THEME.r1WeekMarkBorder : V5_THEME.grid);
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(leftX, curY + rowH); ctx.lineTo(leftX + leftW, curY + rowH); ctx.stroke();
 
@@ -2644,7 +2830,7 @@
         ctx.textBaseline = "middle";
         ctx.textAlign = "center";
         ctx.font = `${isLast ? "700 16px" : "600 15px"} ${V5_FONT}`;
-        ctx.fillStyle = isLast ? "#8C6B28" : V5_THEME.inkSub;
+        ctx.fillStyle = isLast ? V5_THEME.r1LastText : V5_THEME.inkSub;
         ctx.fillText(String(r.day), lX[0] + lCols[0] / 2, midY);
 
         const vals = [fmtInt(r.chill), fmtInt(r.frozen), fmtInt(r.total)];
@@ -2653,16 +2839,16 @@
           const ci = vi + 1;
           const bold = isLast || ci === 3;
           ctx.font = `${bold ? "700" : "500"} ${isLast ? 16 : 15.5}px ${V5_FONT}`;
-          ctx.fillStyle = isLast ? (ci === 3 ? V5_THEME.primaryDark : "#7A5B1E") : (ci === 3 ? V5_THEME.primaryDark : V5_THEME.ink);
+          ctx.fillStyle = isLast ? (ci === 3 ? V5_THEME.primaryDark : V5_THEME.r1LastText) : (ci === 3 ? V5_THEME.primaryDark : V5_THEME.ink);
           ctx.fillText(v, lX[ci] + lCols[ci] - 24, midY);
         });
         curY += rowH;
       });
 
-      // Left Total Row (Deep Executive Forest-Charcoal footer — distinct from latest day, never clashes)
-      ctx.fillStyle = "#1F2D27";
+      // Left Total Row
+      ctx.fillStyle = V5_THEME.r1TotalBg;
       ctx.fillRect(leftX, curY, leftW, totalRowH);
-      ctx.fillStyle = "#3FA37B";
+      ctx.fillStyle = V5_THEME.r1TotalAccent;
       ctx.fillRect(leftX, curY + 6, 4.5, totalRowH - 12);
 
       const totMidY = curY + totalRowH / 2;
@@ -2677,14 +2863,14 @@
       lTotVals.forEach((v, vi) => {
         const ci = vi + 1;
         ctx.font = `700 16px ${V5_FONT}`;
-        ctx.fillStyle = ci === 3 ? "#86EFAC" : "#FFFFFF";
+        ctx.fillStyle = ci === 3 ? V5_THEME.r1TotalHighlight : "#FFFFFF";
         ctx.fillText(v, lX[ci] + lCols[ci] - 24, totMidY);
       });
       ctx.restore();
 
       // Re-stroke Left Body Card crisp border
       v4RoundRectPath(ctx, leftX, bodyY, leftW, bodyCardH, 12);
-      ctx.strokeStyle = "#C6DFD4";
+      ctx.strokeStyle = V5_THEME.r1HdrBorder;
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
@@ -2699,8 +2885,8 @@
       for (let i = 0; i < rCols.length; i++) rX.push(rX[i] + rCols[i]);
 
       // Right Header Card
-      drawFloatingPanel(rightX, startY, rightW, hdrCardH, "#FFFFFF", "#DCE5E1");
-      ctx.strokeStyle = "#E6ECE9";
+      drawFloatingPanel(rightX, startY, rightW, hdrCardH, "#FFFFFF", V5_THEME.cardBorder);
+      ctx.strokeStyle = V5_THEME.grid;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(rightX + 14, startY + 35); ctx.lineTo(rightX + rightW - 14, startY + 35); ctx.stroke();
 
@@ -2716,7 +2902,7 @@
       rHeaders.forEach((lbl, i) => ctx.fillText(lbl, rX[i] + rCols[i] / 2, startY + 55));
 
       // Right Body Card
-      drawFloatingPanel(rightX, bodyY, rightW, bodyCardH, "#FFFFFF", "#DCE5E1");
+      drawFloatingPanel(rightX, bodyY, rightW, bodyCardH, "#FFFFFF", V5_THEME.cardBorder);
       ctx.save();
       v4RoundRectPath(ctx, rightX, bodyY, rightW, bodyCardH, 12);
       ctx.clip();
@@ -2724,19 +2910,27 @@
       curY = bodyY;
       rows.forEach((r, idx) => {
         const isLast = idx === rows.length - 1;
+        const isWeekMark = r.day % 7 === 0;
+
         if (isLast) {
-          ctx.fillStyle = "#FBF6EA";
+          ctx.fillStyle = V5_THEME.r1LastBg;
           ctx.fillRect(rightX, curY, rightW, rowH);
-          ctx.fillStyle = V5_THEME.accent;
+          ctx.fillStyle = V5_THEME.r1LastAccent;
           ctx.fillRect(rightX, curY, 4.5, rowH);
-          ctx.strokeStyle = "#E6D3A7";
+          ctx.strokeStyle = V5_THEME.r1LastBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(rightX, curY + 0.5); ctx.lineTo(rightX + rightW, curY + 0.5); ctx.stroke();
+        } else if (isWeekMark) {
+          ctx.fillStyle = V5_THEME.r1WeekMarkBg;
+          ctx.fillRect(rightX, curY, rightW, rowH);
+          ctx.strokeStyle = V5_THEME.r1WeekMarkBorder;
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(rightX, curY + 0.5); ctx.lineTo(rightX + rightW, curY + 0.5); ctx.stroke();
         } else if (idx % 2 === 1) {
-          ctx.fillStyle = "#FAFDFB";
+          ctx.fillStyle = V5_THEME.outerBg;
           ctx.fillRect(rightX, curY, rightW, rowH);
         }
-        ctx.strokeStyle = isLast ? "#E6D3A7" : "#EDF2EF";
+        ctx.strokeStyle = isLast ? V5_THEME.r1LastBorder : (isWeekMark ? V5_THEME.r1WeekMarkBorder : V5_THEME.grid);
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(rightX, curY + rowH); ctx.lineTo(rightX + rightW, curY + rowH); ctx.stroke();
 
@@ -2746,16 +2940,16 @@
         ctx.textBaseline = "middle";
         vals.forEach((v, i) => {
           ctx.font = `${isLast ? "700 16px" : "500 15.5px"} ${V5_FONT}`;
-          ctx.fillStyle = isLast ? "#7A5B1E" : V5_THEME.ink;
+          ctx.fillStyle = isLast ? V5_THEME.r1LastText : V5_THEME.ink;
           ctx.fillText(v, rX[i] + rCols[i] - 26, midY);
         });
         curY += rowH;
       });
 
       // Right Total Row (aligned identically with Left Total Row)
-      ctx.fillStyle = "#1F2D27";
+      ctx.fillStyle = V5_THEME.r1TotalBg;
       ctx.fillRect(rightX, curY, rightW, totalRowH);
-      ctx.fillStyle = "#3FA37B";
+      ctx.fillStyle = V5_THEME.r1TotalAccent;
       ctx.fillRect(rightX, curY + 6, 4.5, totalRowH - 12);
 
       const rTotVals = [fmtInt(tot.trucks), fmtInt(tot.so), fmtInt(tot.sku), fmtInt(tot.cv)];
@@ -2769,7 +2963,7 @@
       ctx.restore();
 
       v4RoundRectPath(ctx, rightX, bodyY, rightW, bodyCardH, 12);
-      ctx.strokeStyle = "#DCE5E1";
+      ctx.strokeStyle = V5_THEME.cardBorder;
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
@@ -2811,28 +3005,45 @@
 
       if (!data.length) return;
 
+      const chillPct = tot.total > 0 ? (tot.chill / tot.total) * 100 : 0;
+      const frozenPct = tot.total > 0 ? (tot.frozen / tot.total) * 100 : 0;
+
       v4DrawKpiStrip(ctx, cx, cy + headerH + kpiGapTop, cw, kpiH, [
         {
-          label: `วันล่าสุด (วันที่ ${latest.day} ${meta.monthShort})`,
-          value: `${fmtInt(latest.total)} ตัน · ${fmtInt(latest.so)} ใบสั่งซื้อ`,
-          sub: `Chill ${fmtInt(latest.chill)} ตัน · Frozen ${fmtInt(latest.frozen)} ตัน`,
+          weight: 0.26,
+          label: `น้ำหนักจ่ายเฉลี่ย (${data.length} วัน)`,
+          value: `${fmtDec(avgTon, 1)} ตัน/วัน`,
+          sub: `รวมสะสม ${fmtInt(tot.total)} ตัน`,
           accent: V5_THEME.primary,
           valueColor: V5_THEME.primary,
           highlightBg: V5_THEME.secondary,
           highlightBorder: V5_THEME.secondaryBorder,
         },
         {
-          label: `ค่าเฉลี่ยช่วงที่แสดง (${data.length} วัน)`,
-          value: `${fmtDec(avgTon, 1)} ตัน/วัน`,
-          sub: `ใบสั่งซื้อเฉลี่ย ${fmtInt(avgSO)} ใบ/วัน (เส้นประสีน้ำเงิน)`,
-          accent: V5_THEME.avgLine,
+          weight: 0.26,
+          label: `ใบสั่งซื้อเฉลี่ย (${data.length} วัน)`,
+          value: `${fmtInt(avgSO)} ใบ/วัน`,
+          sub: `รวมสะสม ${fmtInt(tot.so)} ใบสั่งซื้อ`,
+          accent: "#334155",
+          valueColor: V5_THEME.ink,
         },
         {
-          label: "สัดส่วนกลุ่มสินค้าสะสม",
-          value: `Chill ${tot.total > 0 ? fmtDec(tot.chill / tot.total * 100, 1) : "0.0"}%`,
-          sub: `Chill ${fmtInt(tot.chill)} ตัน · Frozen ${fmtInt(tot.frozen)} ตัน (${tot.total > 0 ? fmtDec(tot.frozen / tot.total * 100, 1) : "0.0"}%)`,
-          accent: V5_THEME.accent,
-          valueColor: V5_THEME.accentText,
+          weight: 0.48,
+          accent: V5_THEME.blueDark,
+          columns: [
+            {
+              label: "สัดส่วน Chill สะสม",
+              value: `Chill ${fmtDec(chillPct, 1)}%`,
+              sub: `รวม ${fmtInt(tot.chill)} ตัน`,
+              valueColor: V5_THEME.primary,
+            },
+            {
+              label: "สัดส่วน Frozen สะสม",
+              value: `Frozen ${fmtDec(frozenPct, 1)}%`,
+              sub: `รวม ${fmtInt(tot.frozen)} ตัน`,
+              valueColor: V5_THEME.blueDark,
+            },
+          ],
         },
       ]);
 
@@ -2849,6 +3060,7 @@
 
       const maxSOData = Math.max(...data.map((d) => d.so), 500);
       const maxSO = niceMax(maxSOData * 1.12, 100);
+      const avgY = baseY - (avgTon / maxTon) * plotH;
 
       for (let i = 0; i <= yTicks; i++) {
         const y = baseY - (i / yTicks) * plotH;
@@ -2858,7 +3070,9 @@
         const tonVal = (i / yTicks) * maxTon;
         ctx.fillStyle = V5_THEME.inkMuted; ctx.font = `600 13px ${V5_FONT}`;
         ctx.textAlign = "right"; ctx.textBaseline = "middle";
-        ctx.fillText(i === 0 ? "0" : fmtInt(tonVal), plotX - 12, y);
+        if (Math.abs(y - avgY) >= 14) {
+          ctx.fillText(i === 0 ? "0" : fmtInt(tonVal), plotX - 12, y);
+        }
 
         const soVal = (i / yTicks) * maxSO;
         ctx.textAlign = "left";
@@ -2869,22 +3083,21 @@
       ctx.textAlign = "left"; ctx.fillText("หน่วย: ตัน", plotX - 58, plotY - 22);
       ctx.textAlign = "right"; ctx.fillText("ปริมาณใบสั่งซื้อ (ใบ)", plotX + plotW + 66, plotY - 22);
 
-      const barAreaX = plotX + 104, barAreaW = plotW - 104;
+      const barAreaX = plotX, barAreaW = plotW;
       const step = barAreaW / data.length;
       const barW = Math.min(68, Math.max(22, step * 0.44));
 
-      // Draw stacked bars
+      // Draw stacked bars (uniform color across all days, no latest-day highlight)
       const barTopYs = [];
       data.forEach((d, i) => {
         const bx = barAreaX + (i + 0.5) * step;
-        const isLast = i === data.length - 1;
         const segs = [
-          { val: d.chill, color: isLast ? V5_THEME.chillBarLast : V5_THEME.chillBar, fg: "#FFFFFF" },
-          { val: d.frozen, color: isLast ? V5_THEME.frozenBarLast : V5_THEME.frozenBar, fg: isLast ? "#FFFFFF" : "#153E63" },
+          { val: d.chill, color: V5_THEME.chillBar, fg: "#FFFFFF" },
+          { val: d.frozen, color: V5_THEME.frozenBar, fg: V5_THEME.r2FrozenPillFg },
         ].filter((s) => s.val > 0);
 
         const topY = v6DrawCapsuleStackedBar(ctx, bx, baseY, barW, segs, maxTon, plotH, {
-          isLast,
+          isLast: false,
           trackMaxVal: d.total,
           labelFormatter: (v) => (Math.round(v) > 0 ? fmtInt(v) : ""),
           labelMinH: 15,
@@ -2893,9 +3106,9 @@
         });
         barTopYs.push(topY);
 
-        // X-axis label
-        ctx.fillStyle = isLast ? V5_THEME.primary : V5_THEME.ink;
-        ctx.font = `${isLast ? "700" : "600"} 13.5px ${V5_FONT}`;
+        // X-axis label (uniform across all days)
+        ctx.fillStyle = V5_THEME.ink;
+        ctx.font = `600 13.5px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText(`${d.day}`, bx, baseY + 12);
@@ -2907,9 +3120,8 @@
       ctx.textAlign = "center";
       ctx.fillText(`วันที่ (เดือน ${meta.monthFull} ${meta.yearBE})`, barAreaX + barAreaW / 2, baseY + 34);
 
-      // Average tons dashed line
-      const avgY = baseY - (avgTon / maxTon) * plotH;
-      v5DrawAvgDashedLine(ctx, plotX, plotW, avgY, `เฉลี่ย ${fmtInt(avgTon)} ตัน`);
+      // Average tons dashed line + left Y-axis pointer tag
+      v5DrawAvgDashedLine(ctx, plotX, plotW, avgY, fmtInt(avgTon), "left");
 
       // SO Line (Dark Gray #334155) — smart clearance above bars & thin Frozen badges
       const pts = data.map((d, i) => ({
@@ -2928,28 +3140,28 @@
 
       pts.forEach((p) => {
         ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.isLast ? 6.5 : 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = p.isLast ? V5_THEME.primary : "#334155";
-        ctx.lineWidth = p.isLast ? 3.5 : 2.5;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.isLast ? 6.5 : 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.stroke();
 
-        // Callout badge above point (extra lift if point is close to bar top/Frozen badge)
+        // Callout badge above point (uniform across all days)
         const tipY = Math.min(p.y - 8, p.barTop - 6);
         v6DrawCalloutBadge(
           ctx,
           p.x,
           tipY,
           fmtInt(p.so),
-          p.isLast ? V5_THEME.primary : "#FFFFFF",
-          p.isLast ? "#FFFFFF" : "#1E293B",
-          p.isLast ? 13 : 12,
-          p.isLast ? null : "#CBD5E1"
+          "#FFFFFF",
+          "#1E293B",
+          12,
+          "#CBD5E1"
         );
       });
 
       v4DrawLegend(ctx, W, H - 32, [
-        { type: "box", color: V5_THEME.chillBarLast, label: "Chill (ตัน)" },
-        { type: "box", color: V5_THEME.frozenBarLast, label: "Frozen (ตัน)" },
+        { type: "box", color: V5_THEME.chillBar, label: "Chill (ตัน)" },
+        { type: "box", color: V5_THEME.frozenBar, label: "Frozen (ตัน)" },
         { type: "dash", color: V5_THEME.avgLine, label: `เฉลี่ย ${data.length} วัน (${fmtDec(avgTon, 1)} ตัน)` },
         { type: "line", color: "#334155", label: "ปริมาณใบสั่งซื้อ (ใบ)" },
       ]);
@@ -2988,36 +3200,59 @@
 
       if (!data.length) return;
 
-      const latestGood = latest.slPct >= 95;
-      const totalGood = tot.slPct >= 95;
+      const diffTon = tot.actual - tot.alloc;
+      const diffStr = `${diffTon > 0 ? "+" : ""}${fmtDec(diffTon, 1)}`;
+      const diffPct = tot.alloc > 0 ? (diffTon / tot.alloc) * 100 : 0;
+      const diffPctStr = `${diffPct > 0 ? "+" : ""}${fmtDec(diffPct, 1)}%`;
 
       v4DrawKpiStrip(ctx, cx, cy + headerH + kpiGapTop, cw, kpiH, [
         {
+          weight: 0.26,
           label: `Service Level สะสม (${data.length} วัน)`,
           value: `${fmtDec(tot.slPct, 1)}%`,
-          sub: `จัดให้ ${fmtInt(tot.alloc)} ตัน · จ่ายจริง ${fmtInt(tot.actual)} ตัน (ส่วนต่าง ${fmtDec(tot.actual - tot.alloc, 1)} ตัน)`,
-          accent: totalGood ? V5_THEME.primary : V5_THEME.accent,
-          valueColor: totalGood ? V5_THEME.primary : V5_THEME.accentText,
-          highlightBg: totalGood ? V5_THEME.secondary : V5_THEME.accentBg,
-          highlightBorder: totalGood ? V5_THEME.secondaryBorder : V5_THEME.accentBorder,
+          sub: `ช่วงวันที่ ${data[0].day}–${latest.day} ${meta.monthShort} ${meta.yearBE}`,
+          accent: V5_THEME.primary,
+          valueColor: V5_THEME.primary,
+          highlightBg: V5_THEME.secondary,
+          highlightBorder: V5_THEME.secondaryBorder,
         },
         {
-          label: `วันล่าสุด (วันที่ ${latest.day} ${meta.monthShort})`,
-          value: `${fmtDec(latest.slPct, 1)}%`,
-          sub: `จัดให้ ${fmtInt(latest.alloc)} ตัน · จ่ายจริง ${fmtInt(latest.actual)} ตัน`,
-          accent: latestGood ? V5_THEME.blueDark : V5_THEME.accent,
-          valueColor: latestGood ? V5_THEME.blueDark : V5_THEME.accentText,
+          weight: 0.74,
+          accent: V5_THEME.blueDark,
+          columns: [
+            {
+              label: `น้ำหนักจัดให้สะสม (${data.length} วัน)`,
+              value: `${fmtInt(tot.alloc)} ตัน`,
+              sub: `เฉลี่ย ${fmtDec(tot.alloc / data.length, 1)} ตัน/วัน`,
+              valueColor: V5_THEME.r3AllocText,
+            },
+            {
+              label: `น้ำหนักจ่ายจริงสะสม (${data.length} วัน)`,
+              value: `${fmtInt(tot.actual)} ตัน`,
+              sub: `เฉลี่ย ${fmtDec(tot.actual / data.length, 1)} ตัน/วัน`,
+              valueColor: V5_THEME.ink,
+            },
+            {
+              label: "ผลต่าง (Diff)",
+              value: `${diffStr} ตัน`,
+              sub: `จ่ายจริง − จัดให้ (${diffPctStr})`,
+              valueColor: V5_THEME.ink,
+            },
+          ],
         },
       ]);
 
       const plotX = cx + 68;
       const plotY = cy + headerH + kpiGapTop + kpiH + bodyGap + 48;
-      const plotW = cw - 92;
+      const plotW = cw - 136;
       const plotH = H - plotY - 96;
       const baseY = plotY + plotH;
 
-      const maxVal = niceMax(Math.max(...data.map((d) => Math.max(d.alloc, d.actual)), 100) * 1.18, 50);
-      const yTicks = 6;
+      const maxVal = niceMax(Math.max(...data.map((d) => Math.max(d.alloc, d.actual)), 100) * 1.85, 50);
+      const maxPct = 115;
+      const yTicks = 5;
+      const avgSlClamped = Math.min(maxPct, Math.max(0, tot.slPct));
+      const avgSlY = baseY - (avgSlClamped / maxPct) * plotH;
 
       for (let i = 0; i <= yTicks; i++) {
         const y = baseY - (i / yTicks) * plotH;
@@ -3028,67 +3263,102 @@
         ctx.fillStyle = V5_THEME.inkMuted; ctx.font = `600 13px ${V5_FONT}`;
         ctx.textAlign = "right"; ctx.textBaseline = "middle";
         ctx.fillText(i === 0 ? "0" : fmtInt(v), plotX - 12, y);
+
+        const pctV = (i / yTicks) * 100;
+        const py = baseY - (pctV / maxPct) * plotH;
+        ctx.textAlign = "left";
+        if (Math.abs(py - avgSlY) >= 14) {
+          ctx.fillText(`${Math.round(pctV)}%`, plotX + plotW + 12, py);
+        }
       }
 
       ctx.fillStyle = V5_THEME.inkMuted; ctx.font = `600 12.5px ${V5_FONT}`;
       ctx.textAlign = "left"; ctx.fillText("หน่วย: ตัน", plotX - 58, plotY - 24);
+      ctx.textAlign = "right"; ctx.fillText("หน่วย: %", plotX + plotW + 58, plotY - 24);
 
-      const step = plotW / data.length;
+      const barAreaX = plotX, barAreaW = plotW;
+      const step = barAreaW / data.length;
       const pairGap = Math.min(10, Math.max(3, step * 0.06));
       const barW = Math.min(44, Math.max(12, (step * 0.62 - pairGap) / 2));
 
+      const slPts = [];
       data.forEach((d, i) => {
-        const gcx = plotX + (i + 0.5) * step;
-        const isLast = i === data.length - 1;
+        const gcx = barAreaX + (i + 0.5) * step;
         const x1 = gcx - pairGap / 2 - barW;
         const x2 = gcx + pairGap / 2;
         const h1 = (d.alloc / maxVal) * plotH;
         const h2 = (d.actual / maxVal) * plotH;
 
-        // Bar 1: น.น.จัดให้ (PRW Emerald, framed 3D style matching Report 2)
-        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, isLast ? "#0E6B47" : "#2E8B67", { pad: 3, isLast, maxH: plotH });
+        // Bar 1: น.น.จัดให้ (uniform color across all days)
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, V5_THEME.r3Alloc, { pad: 3, isLast: false, maxH: plotH });
 
-        // Bar 2: น.น.จ่ายจริง (Slate, framed 3D style matching Report 2)
-        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, isLast ? "#64748B" : "#94A3B8", { pad: 3, isLast, maxH: plotH });
+        // Bar 2: น.น.จ่ายจริง (uniform color across all days)
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, V5_THEME.r3Actual, { pad: 3, isLast: false, maxH: plotH });
 
         // Bar value labels
         ctx.font = `700 ${barW >= 26 ? 13 : 11}px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillStyle = "#0E6B47";
+        ctx.fillStyle = V5_THEME.r3AllocText;
         ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, top1 - 5);
-        ctx.fillStyle = "#475569";
+        ctx.fillStyle = V5_THEME.r3ActualText;
         ctx.fillText(fmtInt(d.actual), x2 + barW / 2, top2 - 5);
 
-        // % SL Pill neatly above the taller bar
-        const topBarY = Math.min(top1, top2);
-        const lowSl = d.slPct < 95;
-        v4DrawPill(
-          ctx, gcx, Math.max(plotY - 12, topBarY - 34),
-          `${fmtDec(d.slPct, 1)}%`,
-          lowSl ? V5_THEME.accentBg : (isLast ? V5_THEME.primary : V5_THEME.secondary),
-          lowSl ? V5_THEME.accentText : (isLast ? "#FFFFFF" : V5_THEME.primary),
-          11.5,
-          lowSl ? V5_THEME.accentBorder : (isLast ? null : V5_THEME.secondaryBorder)
-        );
+        // Record true % Service Level coordinate on right % axis
+        const slClamped = Math.min(maxPct, Math.max(0, d.slPct));
+        slPts.push({
+          x: gcx,
+          y: baseY - (slClamped / maxPct) * plotH,
+          slPct: d.slPct,
+        });
 
-        // X-axis label
-        ctx.fillStyle = isLast ? V5_THEME.primary : V5_THEME.ink;
-        ctx.font = `${isLast ? "700" : "600"} 13.5px ${V5_FONT}`;
+        // X-axis label (uniform across all days)
+        ctx.fillStyle = V5_THEME.ink;
+        ctx.font = `600 13.5px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText(String(d.day), gcx, baseY + 12);
       });
 
+      // Average % Service Level dashed line + right Y-axis pointer tag
+      v5DrawAvgDashedLine(ctx, plotX, plotW, avgSlY, `${fmtDec(tot.slPct, 1)}%`, "right");
+
+      // % Service Level line plotted accurately against right % axis (matches Report 4 style)
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      slPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+
+      slPts.forEach((p) => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.stroke();
+
+        v6DrawCalloutBadge(
+          ctx,
+          p.x,
+          p.y - 8,
+          `${fmtDec(p.slPct, 1)}%`,
+          "#FFFFFF",
+          "#1E293B",
+          12,
+          "#CBD5E1"
+        );
+      });
+
       ctx.fillStyle = V5_THEME.inkMuted;
       ctx.font = `600 12.5px ${V5_FONT}`;
       ctx.textAlign = "center";
-      ctx.fillText(`วันที่ (เดือน ${meta.monthFull} ${meta.yearBE})`, plotX + plotW / 2, baseY + 34);
+      ctx.fillText(`วันที่ (เดือน ${meta.monthFull} ${meta.yearBE})`, barAreaX + barAreaW / 2, baseY + 34);
 
       v4DrawLegend(ctx, W, H - 32, [
-        { type: "box", color: "#0E6B47", label: "น.น.จัดให้ (ตัน)" },
-        { type: "box", color: "#94A3B8", label: "น.น.จ่ายจริง (ตัน)" },
-        { type: "box", color: V5_THEME.accentBg, label: "% Service Level (ไฮไลต์อ่อนเมื่อ < 95%)" },
+        { type: "box", color: V5_THEME.r3Alloc, label: "น.น.จัดให้ (ตัน)" },
+        { type: "box", color: V5_THEME.r3Actual, label: "น.น.จ่ายจริง (ตัน)" },
+        { type: "line", color: "#334155", label: "% Service Level" },
+        { type: "dash", color: V5_THEME.avgLine, label: `เฉลี่ย ${data.length} วัน (${fmtDec(tot.slPct, 1)}%)` },
       ]);
 
       $("metaReport3").textContent = `วันที่ ${meta.startDay}–${meta.endDay} ${meta.monthShort} ${meta.yearBE} · Service Level สะสม ${fmtDec(tot.slPct, 1)}%`;
@@ -3118,7 +3388,7 @@
         ctx, cx, cy, cw,
         `รายงานการจ่ายสินค้ารายชั่วโมง${pTag} ${dateStr}`,
         `จำนวนรถขนส่ง (คัน), น้ำหนักจ่ายจริง (ตัน) และปริมาณใบสั่งซื้อ (ใบ) รายชั่วโมง — ${chBadge}`,
-        chBadge, V5_THEME.accent
+        chBadge, V5_THEME.r5HdrAccent
       );
 
       if (!rows.length) {
@@ -3144,8 +3414,8 @@
           label: "จำนวนรถขนส่งรวม (Distinct)",
           value: `${fmtInt(tot.trucks)} คัน`,
           sub: `Peak รถเข้าจ่าย: ช่วง ${peakTrucks.hour}:00 น. (${fmtInt(peakTrucks.trucks)} คัน)`,
-          accent: "#4F63AC",
-          valueColor: "#3B4D8F",
+          accent: V5_THEME.r5Truck,
+          valueColor: V5_THEME.r5TruckText,
         },
         {
           label: "ปริมาณใบสั่งซื้อรวม",
@@ -3200,16 +3470,16 @@
         const h1 = (r.trucks / maxBarVal) * plotH;
         const h2 = (r.tons / maxBarVal) * plotH;
 
-        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, "#4F63AC", { pad: 1.5, maxH: plotH });
-        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, "#D4A359", { pad: 1.5, maxH: plotH });
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, V5_THEME.r5Truck, { pad: 1.5, maxH: plotH });
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, V5_THEME.r5Ton, { pad: 1.5, maxH: plotH });
 
         // Values above bars
         ctx.font = `700 ${nCols > 18 ? 11 : 12}px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillStyle = "#3B4D8F";
+        ctx.fillStyle = V5_THEME.r5TruckText;
         ctx.fillText(fmtInt(r.trucks), x1 + barW / 2, top1 - 4);
-        ctx.fillStyle = "#8C6B28";
+        ctx.fillStyle = V5_THEME.r5TonText;
         ctx.fillText(fmtInt(r.tons), x2 + barW / 2, top2 - 4);
       });
 
@@ -3224,7 +3494,7 @@
       ctx.fillRect(tblX, tblY, tblW, tblH);
 
       // Header band (hour numbers + "รวม")
-      ctx.fillStyle = "#F2F7F4";
+      ctx.fillStyle = V5_THEME.r5TblHdrBg;
       ctx.fillRect(plotX, tblY, plotW, tblRowH);
       ctx.fillStyle = V5_THEME.hdrDark;
       ctx.fillRect(sumX, tblY, rightSumW, tblRowH);
@@ -3232,7 +3502,7 @@
       // Row stripes
       ctx.fillStyle = "#FAFCFB";
       ctx.fillRect(tblX, tblY + tblRowH * 2, tblW, tblRowH);
-      ctx.fillStyle = V5_THEME.secondary;
+      ctx.fillStyle = V5_THEME.r5TblSumBg;
       ctx.fillRect(sumX, tblY + tblRowH, rightSumW, tblRowH * 3);
 
       // Horizontal lines
@@ -3254,8 +3524,8 @@
 
       // Left labels + color swatches
       const rowDefs = [
-        { label: "จำนวนรถขนส่ง", color: "#4F63AC", sum: fmtInt(tot.trucks), key: "trucks" },
-        { label: "น้ำหนัก (ตัน)", color: "#D4A359", sum: fmtInt(tot.tons), key: "tons" },
+        { label: "จำนวนรถขนส่ง", color: V5_THEME.r5Truck, sum: fmtInt(tot.trucks), key: "trucks" },
+        { label: "น้ำหนัก (ตัน)", color: V5_THEME.r5Ton, sum: fmtInt(tot.tons), key: "tons" },
         { label: "ปริมาณใบสั่งซื้อ", color: null, sum: fmtInt(tot.so), key: "so" },
       ];
 
@@ -3296,9 +3566,9 @@
 
         // Metric values
         ctx.font = `600 ${nCols > 18 ? 11.5 : 12.5}px ${V5_FONT}`;
-        ctx.fillStyle = "#3B4D8F";
+        ctx.fillStyle = V5_THEME.r5TruckText;
         ctx.fillText(fmtInt(r.trucks), gcx, tblY + tblRowH * 1.5);
-        ctx.fillStyle = "#8C6B28";
+        ctx.fillStyle = V5_THEME.r5TonText;
         ctx.fillText(fmtInt(r.tons), gcx, tblY + tblRowH * 2.5);
         ctx.fillStyle = V5_THEME.ink;
         ctx.fillText(fmtInt(r.so), gcx, tblY + tblRowH * 3.5);
@@ -3306,8 +3576,8 @@
       ctx.restore();
 
       v4DrawLegend(ctx, W, H - 28, [
-        { type: "box", color: "#4F63AC", label: "จำนวนรถขนส่ง (คัน)" },
-        { type: "box", color: "#D4A359", label: "น้ำหนัก (ตัน)" },
+        { type: "box", color: V5_THEME.r5Truck, label: "จำนวนรถขนส่ง (คัน)" },
+        { type: "box", color: V5_THEME.r5Ton, label: "น้ำหนัก (ตัน)" },
         { type: "box", color: V5_THEME.secondary, label: "ปริมาณใบสั่งซื้อ (แสดงในตารางด้านล่าง)" },
       ]);
     }
@@ -3335,7 +3605,7 @@
         ctx, cx, cy, cw,
         `รายงาน Service Level ตามช่องทางขาย${pTag} ${dateStr}`,
         `เปรียบเทียบน้ำหนักจัดให้ vs น้ำหนักจ่ายจริง (ตัน) และอัตรา Service Level (%) แยกตามช่องทางขาย`,
-        `วันที่ ${dayObj.day} ${meta.monthShort} ${meta.yearBE}`, "#1E5A8A"
+        `วันที่ ${dayObj.day} ${meta.monthShort} ${meta.yearBE}`, V5_THEME.r4HdrAccent
       );
 
       if (!data.length) {
@@ -3344,34 +3614,52 @@
         return;
       }
 
-      const lowChannels = data.filter((c) => c.pct < 95 && c.alloc >= 0.5);
-      const topCh = data[0];
-      const totalGood = tot.pct >= 95;
+      const diffTon = tot.actual - tot.alloc;
+      const diffStr = `${diffTon > 0 ? "+" : ""}${fmtDec(diffTon, 1)}`;
+      const shortfallList = data
+        .map((c) => ({ ...c, diff: c.actual - c.alloc }))
+        .filter((c) => c.diff < -0.05)
+        .sort((a, b) => a.diff - b.diff);
+      const worstShort = shortfallList.length ? shortfallList[0] : null;
 
       v4DrawKpiStrip(ctx, cx, cy + headerH + kpiGapTop, cw, kpiH, [
         {
-          label: `Service Level รวม (${dateStr})`,
-          value: `${fmtDec(tot.pct, 1)}%`,
-          sub: `จัดให้ ${fmtDec(tot.alloc, 1)} ตัน · จ่ายจริง ${fmtDec(tot.actual, 1)} ตัน (${data.length} ช่องทาง)`,
-          accent: totalGood ? V5_THEME.primary : V5_THEME.accent,
-          valueColor: totalGood ? V5_THEME.primary : V5_THEME.accentText,
-          highlightBg: totalGood ? V5_THEME.secondary : V5_THEME.accentBg,
-          highlightBorder: totalGood ? V5_THEME.secondaryBorder : V5_THEME.accentBorder,
+          weight: 0.62,
+          accent: V5_THEME.r4HdrAccent,
+          highlightBg: V5_THEME.secondary,
+          highlightBorder: V5_THEME.secondaryBorder,
+          columns: [
+            {
+              label: `น้ำหนักจัดให้รวม (${data.length} ช่องทาง)`,
+              value: `${fmtDec(tot.alloc, 1)} ตัน`,
+              sub: `${dateStr}`,
+              valueColor: V5_THEME.r4AllocText,
+            },
+            {
+              label: "น้ำหนักจ่ายจริงรวม",
+              value: `${fmtDec(tot.actual, 1)} ตัน`,
+              sub: `รวม ${data.length} ช่องทางขาย`,
+              valueColor: V5_THEME.ink,
+            },
+            {
+              label: "ส่วนต่างรวม (Diff)",
+              value: `${diffStr} ตัน`,
+              sub: "จ่ายจริง − จัดให้",
+              valueColor: V5_THEME.ink,
+            },
+          ],
         },
         {
-          label: "ช่องทางหลัก (น้ำหนักสูงสุด)",
-          value: `${topCh.name} (${fmtInt(topCh.actual)} ตัน)`,
-          sub: `จัดให้ ${fmtInt(topCh.alloc)} ตัน · Service Level ${fmtDec(topCh.pct, 1)}%`,
+          weight: 0.38,
+          label: "ช่องทางที่ขาดจ่ายมากสุด (ตัน)",
+          value: worstShort
+            ? `${worstShort.name} (${fmtDec(worstShort.diff, 1)} ตัน)`
+            : "ไม่มีช่องทางขาดจ่าย",
+          sub: worstShort
+            ? `จัดให้ ${fmtDec(worstShort.alloc, 1)} ตัน · จ่ายจริง ${fmtDec(worstShort.actual, 1)} ตัน (SL ${fmtDec(worstShort.pct, 1)}%)`
+            : "ทุกช่องทางจ่ายครบตามยอดจัดให้ทั้งหมด",
           accent: V5_THEME.blueDark,
-        },
-        {
-          label: "ช่องทางที่ต้องติดตาม (SL < 95%)",
-          value: lowChannels.length ? `${lowChannels.length} ช่องทาง` : "ปกติทุกช่องทาง",
-          sub: lowChannels.length
-            ? lowChannels.slice(0, 3).map((c) => `${c.name} ${fmtDec(c.pct, 1)}%`).join(" · ")
-            : "ทุกช่องทางหลักมี Service Level ≥ 95%",
-          accent: lowChannels.length ? V5_THEME.accent : V5_THEME.primary,
-          valueColor: lowChannels.length ? V5_THEME.accentText : V5_THEME.primary,
+          valueColor: V5_THEME.ink,
         },
       ]);
 
@@ -3425,15 +3713,15 @@
         const h1 = (d.alloc / maxTon) * plotH;
         const h2 = (d.actual / maxTon) * plotH;
 
-        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, "#1E5A8A", { pad: 2.5, maxH: plotH });
-        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, "#5BB3C4", { pad: 2.5, maxH: plotH });
+        const top1 = v6DrawFramedBar(ctx, x1, baseY, barW, h1, V5_THEME.r4Alloc, { pad: 2.5, maxH: plotH });
+        const top2 = v6DrawFramedBar(ctx, x2, baseY, barW, h2, V5_THEME.r4Actual, { pad: 2.5, maxH: plotH });
 
         ctx.font = `700 12px ${V5_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillStyle = "#1E5A8A";
+        ctx.fillStyle = V5_THEME.r4AllocText;
         ctx.fillText(fmtInt(d.alloc), x1 + barW / 2, top1 - 4);
-        ctx.fillStyle = "#2E8191";
+        ctx.fillStyle = V5_THEME.r4ActualText;
         ctx.fillText(fmtInt(d.actual), x2 + barW / 2, top2 - 4);
 
         // Angled channel label on X-axis (clean, never overlaps)
@@ -3466,7 +3754,7 @@
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath(); ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#334155";
-        ctx.lineWidth = p.low ? 3 : 2.4;
+        ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2); ctx.stroke();
 
         v6DrawCalloutBadge(
@@ -3474,22 +3762,23 @@
           p.x,
           p.y - 8,
           `${fmtDec(p.pct, 1)}%`,
-          p.low ? V5_THEME.accentBg : "#FFFFFF",
-          p.low ? V5_THEME.accentText : "#1E293B",
+          "#FFFFFF",
+          "#1E293B",
           12,
-          p.low ? V5_THEME.accentBorder : "#CBD5E1"
+          "#CBD5E1"
         );
       });
 
       v4DrawLegend(ctx, W, H - 28, [
-        { type: "box", color: "#1E5A8A", label: "น.น.จัดให้ (ตัน)" },
-        { type: "box", color: "#5BB3C4", label: "น.น.จ่ายจริง (ตัน)" },
-        { type: "line", color: "#334155", label: "% Service Level (ไฮไลต์อ่อนเมื่อ < 95%)" },
+        { type: "box", color: V5_THEME.r4Alloc, label: "น.น.จัดให้ (ตัน)" },
+        { type: "box", color: V5_THEME.r4Actual, label: "น.น.จ่ายจริง (ตัน)" },
+        { type: "line", color: "#334155", label: "% Service Level (%)" },
       ]);
     }
 
     function renderAllReports() {
       if (!state.report || state.report.empty) return;
+      syncActiveTheme();
       const rep = state.report;
       const meta = rep.meta;
 
@@ -4374,6 +4663,7 @@
       $("btnClearHistory").addEventListener("click", handleClearHistoryClick);
 
       function applyPlantUI() {
+        syncActiveTheme();
         const plant = getPlantCfg();
         $("selPlant").value = plant.id;
         const badge = $("plantVersionBadge");
