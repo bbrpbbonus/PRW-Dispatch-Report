@@ -66,7 +66,16 @@
     }
     .topbar h1 { margin: 0; font-size: 20px; font-weight: 700; }
     .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .topbar-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .topbar-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-line-options {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #f8fafc; border: 1px solid #dde6ee; border-radius: 9px;
+      padding: 5px 10px; width: fit-content;
+    }
+    .topbar-line-options-label {
+      font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap;
+    }
     .btn {
       border: 1px solid transparent;
       border-radius: 8px;
@@ -91,6 +100,18 @@
     .btn-secondary:hover:not(:disabled) { background: #e1ebfa; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-outline:hover:not(:disabled) { background: #f6f8fb; }
+    .btn-flip-plant {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;
+      font-weight: 700;
+    }
+    .btn-flip-plant:hover:not(:disabled) { background: #DBEAFE; border-color: #93C5FD; }
+    .btn-flip-plant.to-prw {
+      background: #EAF3EF; color: #0E6B47; border-color: #B4DBC8;
+    }
+    .btn-flip-plant.to-prw:hover:not(:disabled) { background: #D6ECE1; border-color: #8FC4AC; }
+    .btn-flip-plant svg { transition: transform 0.25s ease; flex-shrink: 0; }
+    .btn-flip-plant:hover svg { transform: rotate(180deg); }
     .btn-link {
       background: none; border: none; color: var(--primary);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 6px;
@@ -579,19 +600,24 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <select id="selPlant" title="เลือกโรงงาน (แยก History และชื่อหัวข้อรายงานอัตโนมัติ)" style="padding:8px 11px;border:1.5px solid #0E6B47;border-radius:8px;background:#EAF3EF;color:#0E6B47;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;">
-          <option value="prw">🏭 โรงงาน: PRW (แปดริ้ว)</option>
-          <option value="bangkla">🏭 โรงงาน: บางคล้า</option>
-        </select>
-        <button id="btnOpenLineSettings" class="btn btn-outline" type="button">ตั้งค่า LINE</button>
-        <select id="selLineGroup" title="เลือกห้อง LINE ปลายทาง" style="padding:8px 10px;border:1px solid #C6DFD4;border-radius:8px;background:#FFFFFF;color:#1A2420;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;max-width:190px;"></select>
-        <select id="selLineSendMode" title="รูปแบบการส่งเข้า LINE" style="padding:8px 10px;border:1px solid #9ECBB7;border-radius:8px;background:#F4FAF7;color:#0E6B47;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">
-          <option value="carousel">LINE: Carousel (1 ข้อความ)</option>
-          <option value="images">LINE: แยกทีละรูป</option>
-        </select>
-        <button id="btnSendLine" class="btn btn-line" type="button" disabled>ส่งเข้า LINE (Auto)</button>
-        <button id="btnExportAllPng" class="btn btn-primary" type="button" disabled>Export ทั้งหมด (PNG)</button>
-        <button id="btnExportAllJpg" class="btn btn-outline" type="button" disabled>Export ทั้งหมด (JPG)</button>
+        <div class="topbar-actions-row">
+          <select id="selPlant" title="เลือกโรงงาน (แยก History และชื่อหัวข้อรายงานอัตโนมัติ)" style="padding:8px 11px;border:1.5px solid #0E6B47;border-radius:8px;background:#EAF3EF;color:#0E6B47;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;">
+            <option value="prw">🏭 โรงงาน: PRW (แปดริ้ว)</option>
+            <option value="bangkla">🏭 โรงงาน: บางคล้า</option>
+          </select>
+          <button id="btnOpenLineSettings" class="btn btn-outline" type="button">ตั้งค่า LINE</button>
+          <button id="btnSendLine" class="btn btn-line" type="button" disabled>ส่งเข้า LINE (Auto)</button>
+          <button id="btnExportAllPng" class="btn btn-primary" type="button" disabled>Export ทั้งหมด (PNG)</button>
+          <button id="btnExportAllJpg" class="btn btn-outline" type="button" disabled>Export ทั้งหมด (JPG)</button>
+        </div>
+        <div class="topbar-line-options">
+          <span class="topbar-line-options-label">💬 ตัวเลือกก่อนส่ง LINE:</span>
+          <select id="selLineGroup" title="เลือกห้อง LINE ปลายทาง" style="padding:6px 10px;border:1px solid #C6DFD4;border-radius:7px;background:#FFFFFF;color:#1A2420;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;max-width:210px;"></select>
+          <select id="selLineSendMode" title="รูปแบบการส่งเข้า LINE" style="padding:6px 10px;border:1px solid #9ECBB7;border-radius:7px;background:#F4FAF7;color:#0E6B47;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <option value="carousel">LINE: Carousel (1 ข้อความ)</option>
+            <option value="images">LINE: แยกทีละรูป</option>
+          </select>
+        </div>
       </div>
     </header>
 
@@ -617,6 +643,10 @@
         <div class="loaded-label">ไฟล์ที่ประมวลผลแล้ว:</div>
         <div id="loadedFilesPills" class="pills-wrap"></div>
         <button id="btnClearData" class="btn-link danger" type="button">ล้างข้อมูล</button>
+      </div>
+      <div id="historyViewBanner" class="loaded-files-bar hidden" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px;margin-top:10px;">
+        <span id="historyViewBannerText" style="font-size:12.5px;font-weight:700;color:#92400E;flex:1;">📂 กำลังแสดงข้อมูลย้อนหลังจาก History (ยังไม่ได้อัปโหลดไฟล์ใหม่)</span>
+        <button id="btnCloseHistoryView" class="btn btn-outline btn-sm" type="button" style="border-color:#F59E0B;color:#92400E;background:#FFFFFF;font-weight:700;">✕ ปิดหน้าดู History</button>
       </div>
       <div id="systemSummaryBar" class="sys-summary-bar">
         <span class="loaded-label" style="font-size:12px;">ระบบอัตโนมัติ:</span>
@@ -679,6 +709,9 @@
     <div id="emptyState" class="empty-state card">
       <h2>ยังไม่ได้เลือกไฟล์ข้อมูลการจ่ายสินค้า</h2>
       <p>คลิกหรือลากไฟล์ <code>รายละเอียดการจ่ายสินค้าเดือน...xlsx</code> มาวางในกรอบด้านบน เพื่อสร้างรายงานครบทั้ง 5 รูปทันที</p>
+      <div id="emptyHistoryWrap" class="hidden" style="margin-top:16px;">
+        <button id="btnOpenFromHistory" class="btn btn-secondary" type="button"></button>
+      </div>
     </div>
 
     <main id="reportsArea" class="reports-area hidden">
@@ -707,6 +740,7 @@
             </div>
           </div>
           <div class="export-btns">
+            <button class="btn btn-flip-plant btn-sm" onclick="flipPlantFromCard()" type="button" title="สลับดูรายงานอีกโรงงาน ณ ตำแหน่งเดิม"></button>
             <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasReport1', 'รูปที่ 1')" type="button">📋 Copy รูป</button>
             <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasReport1', 'png', '1.ปริมาณการจ่ายสินค้าประจำวัน')" type="button">Export PNG</button>
             <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasReport1', 'jpeg', '1.ปริมาณการจ่ายสินค้าประจำวัน')" type="button">Export JPG</button>
@@ -725,6 +759,7 @@
             </div>
           </div>
           <div class="export-btns">
+            <button class="btn btn-flip-plant btn-sm" onclick="flipPlantFromCard()" type="button" title="สลับดูรายงานอีกโรงงาน ณ ตำแหน่งเดิม"></button>
             <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasReport2', 'รูปที่ 2')" type="button">📋 Copy รูป</button>
             <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasReport2', 'png', '2.กราฟปริมาณการจ่ายสินค้าประจำวัน')" type="button">Export PNG</button>
             <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasReport2', 'jpeg', '2.กราฟปริมาณการจ่ายสินค้าประจำวัน')" type="button">Export JPG</button>
@@ -743,6 +778,7 @@
             </div>
           </div>
           <div class="export-btns">
+            <button class="btn btn-flip-plant btn-sm" onclick="flipPlantFromCard()" type="button" title="สลับดูรายงานอีกโรงงาน ณ ตำแหน่งเดิม"></button>
             <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasReport3', 'รูปที่ 3')" type="button">📋 Copy รูป</button>
             <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasReport3', 'png', '3.รายงาน_Service_Level_รวมประจำวัน')" type="button">Export PNG</button>
             <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasReport3', 'jpeg', '3.รายงาน_Service_Level_รวมประจำวัน')" type="button">Export JPG</button>
@@ -2153,6 +2189,11 @@
       if (n == null || !Number.isFinite(n)) return "0";
       return Number(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
+    function fmtTonCell(n) {
+      if (n == null || !Number.isFinite(n) || n < 0.05) return "";
+      if (n < 0.95) return fmtDec(n, 1);
+      return fmtInt(n);
+    }
 
     function v4RoundRectPath(ctx, x, y, w, h, r) {
       const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -2833,7 +2874,7 @@
         ctx.fillStyle = isLast ? V5_THEME.r1LastText : V5_THEME.inkSub;
         ctx.fillText(String(r.day), lX[0] + lCols[0] / 2, midY);
 
-        const vals = [fmtInt(r.chill), fmtInt(r.frozen), fmtInt(r.total)];
+        const vals = [fmtTonCell(r.chill), fmtTonCell(r.frozen), fmtTonCell(r.total)];
         ctx.textAlign = "right";
         vals.forEach((v, vi) => {
           const ci = vi + 1;
@@ -3053,13 +3094,15 @@
       const plotH = H - plotY - 96;
       const baseY = plotY + plotH;
 
-      const maxTonData = Math.max(...data.map((d) => d.total), 100);
+      const maxTonData = Math.max(...data.map((d) => d.total), 20);
       // Give bars generous headroom (~58-62% height) so SO line + thin Frozen pills never collide!
-      const maxTon = niceMax(maxTonData * 1.60, 50);
+      const tonStep2 = maxTonData <= 60 ? 15 : (maxTonData <= 120 ? 30 : 50);
+      const maxTon = niceMax(maxTonData * 1.60, tonStep2);
       const yTicks = 6;
 
-      const maxSOData = Math.max(...data.map((d) => d.so), 500);
-      const maxSO = niceMax(maxSOData * 1.12, 100);
+      const maxSOData = Math.max(...data.map((d) => d.so), 50);
+      const soStep2 = maxSOData <= 250 ? 50 : 100;
+      const maxSO = niceMax(maxSOData * 1.12, soStep2);
       const avgY = baseY - (avgTon / maxTon) * plotH;
 
       for (let i = 0; i <= yTicks; i++) {
@@ -3248,7 +3291,9 @@
       const plotH = H - plotY - 96;
       const baseY = plotY + plotH;
 
-      const maxVal = niceMax(Math.max(...data.map((d) => Math.max(d.alloc, d.actual)), 100) * 1.85, 50);
+      const maxTonR3 = Math.max(...data.map((d) => Math.max(d.alloc, d.actual)), 20);
+      const stepR3 = maxTonR3 <= 50 ? 10 : (maxTonR3 <= 100 ? 25 : 50);
+      const maxVal = niceMax(maxTonR3 * 1.85, stepR3);
       const maxPct = 115;
       const yTicks = 5;
       const avgSlClamped = Math.min(maxPct, Math.max(0, tot.slPct));
@@ -3399,6 +3444,7 @@
 
       const peakTons = rows.reduce((best, r) => (r.tons > best.tons ? r : best), rows[0]);
       const peakTrucks = rows.reduce((best, r) => (r.trucks > best.trucks ? r : best), rows[0]);
+      const avgTonPerHr = rows.length ? tot.tons / rows.length : 0;
 
       v4DrawKpiStrip(ctx, cx, cy + headerH + kpiGapTop, cw, kpiH, [
         {
@@ -3411,18 +3457,18 @@
           highlightBorder: V5_THEME.secondaryBorder,
         },
         {
+          label: "อัตราจ่ายเฉลี่ยต่อชั่วโมง",
+          value: `${fmtDec(avgTonPerHr, 1)} ตัน/ชม.`,
+          sub: `เฉลี่ยจาก ${rows.length} ช่วงชั่วโมงที่มีการจ่าย (${rows[0].hour}:00 – ${rows[rows.length - 1].hour}:00 น.)`,
+          accent: V5_THEME.r5Ton,
+          valueColor: V5_THEME.r5TonText,
+        },
+        {
           label: "จำนวนรถขนส่งรวม (Distinct)",
           value: `${fmtInt(tot.trucks)} คัน`,
           sub: `Peak รถเข้าจ่าย: ช่วง ${peakTrucks.hour}:00 น. (${fmtInt(peakTrucks.trucks)} คัน)`,
           accent: V5_THEME.r5Truck,
           valueColor: V5_THEME.r5TruckText,
-        },
-        {
-          label: "ปริมาณใบสั่งซื้อรวม",
-          value: `${fmtInt(tot.so)} ใบ`,
-          sub: `มีรอบจ่ายทั้งหมด ${rows.length} ช่วงชั่วโมง (${rows[0].hour}:00 – ${rows[rows.length - 1].hour}:00 น.)`,
-          accent: V5_THEME.accent,
-          valueColor: V5_THEME.accentText,
         },
       ]);
 
@@ -3437,10 +3483,8 @@
       const plotH = H - plotY - tblH - 68;
       const baseY = plotY + plotH;
 
-      const maxBarVal = Math.max(
-        25,
-        niceMax(Math.max(...rows.map((r) => Math.max(r.trucks, r.tons))) * 1.22, 5)
-      );
+      const rawMaxBar = Math.max(...rows.map((r) => Math.max(r.trucks, r.tons)), 4);
+      const maxBarVal = Math.max(5, niceMax(rawMaxBar * 1.22, 5));
       const yTicks = 5;
 
       for (let i = 0; i <= yTicks; i++) {
@@ -3669,7 +3713,9 @@
       const plotH = H - plotY - 124;
       const baseY = plotY + plotH;
 
-      const maxTon = Math.max(100, niceMax(Math.max(...data.map((d) => Math.max(d.alloc, d.actual))) * 2.0, 20));
+      const rawMaxCh = Math.max(...data.map((d) => Math.max(d.alloc, d.actual)), 5);
+      const chStep = rawMaxCh <= 25 ? 5 : (rawMaxCh <= 60 ? 10 : 20);
+      const maxTon = Math.max(10, niceMax(rawMaxCh * 1.9, chStep));
       const maxPct = 115;
       const yTicks = 5;
 
@@ -3788,11 +3834,32 @@
 
       const pTag = getPlantCfg().titleTag;
       const fTag = getPlantCfg().fileTag;
-      // Dynamically build per-day cards for Report 4 (Service Level by Channel)
+
+      // Preserve Report 4 & 5 checkbox selections across plant switches / re-renders
+      if (!state.savedChecks) state.savedChecks = {};
+      if (typeof state.savedGroup4Checked !== "boolean") state.savedGroup4Checked = true;
+      if (typeof state.savedGroup5Checked !== "boolean") state.savedGroup5Checked = true;
+
       const g4 = $("report4Group");
+      const prevG4Chks = [...g4.querySelectorAll(".report-select-chk")];
+      if (prevG4Chks.length) {
+        prevG4Chks.forEach((el) => { state.savedChecks[el.dataset.cid] = el.checked; });
+        state.savedGroup4Checked = prevG4Chks.some((el) => el.checked);
+      }
+      const g5 = $("report5Group");
+      const prevG5Chks = [...g5.querySelectorAll(".report-select-chk")];
+      if (prevG5Chks.length) {
+        prevG5Chks.forEach((el) => { state.savedChecks[el.dataset.cid] = el.checked; });
+        state.savedGroup5Checked = prevG5Chks.some((el) => el.checked);
+      }
+
+      // Dynamically build per-day cards for Report 4 (Service Level by Channel)
       g4.innerHTML = "";
       rep.channelByDay.forEach((dayObj) => {
         const cid = `canvasReport4_d${dayObj.day}`;
+        const isChecked4 = Object.prototype.hasOwnProperty.call(state.savedChecks, cid)
+          ? state.savedChecks[cid]
+          : state.savedGroup4Checked;
         const fname = `4.${dayObj.day} ${meta.monthShortNoDot}${fTag}`;
         const label = `รูปที่ 4${pTag} (${dayObj.day} ${meta.monthShort})`;
         const art = document.createElement("article");
@@ -3800,13 +3867,14 @@
         art.innerHTML = `
           <div class="report-card-header">
             <div class="report-title-row">
-              <input type="checkbox" class="report-select-chk" data-cid="${cid}" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+              <input type="checkbox" class="report-select-chk" data-cid="${cid}" ${isChecked4 ? "checked" : ""} title="เลือกส่งรูปนี้เข้า LINE / Export" />
               <div>
                 <h2>รูปที่ 4: รายงาน Service Level ตามช่องทางขาย${pTag} — วันที่ ${dayObj.day} ${meta.monthShort} ${meta.yearShort}</h2>
                 <span class="meta-sub">${dayObj.rows.length} ช่องทาง · จัดให้ ${fmtDec(dayObj.totals.alloc, 1)} ตัน · จ่ายจริง ${fmtDec(dayObj.totals.actual, 1)} ตัน · Service Level รวม ${fmtDec(dayObj.totals.pct, 1)}%</span>
               </div>
             </div>
             <div class="export-btns">
+              <button class="btn btn-flip-plant btn-sm" onclick="flipPlantFromCard()" type="button" title="สลับดูรายงานอีกโรงงาน ณ ตำแหน่งเดิม"></button>
               <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('${cid}', '${label}')" type="button">📋 Copy รูป</button>
               <button class="btn btn-primary btn-sm" onclick="exportCanvasExact('${cid}', 'png', '${fname}')" type="button">Export PNG</button>
               <button class="btn btn-outline btn-sm" onclick="exportCanvasExact('${cid}', 'jpeg', '${fname}')" type="button">Export JPG</button>
@@ -3819,11 +3887,13 @@
       });
 
       // Dynamically build per-day cards for Report 5 (Hourly)
-      const g5 = $("report5Group");
       g5.innerHTML = "";
       const chBadge = meta.hourlyChannel === "ALL" ? "ทุกช่องทาง" : `ช่องทาง: ${meta.hourlyChannel}`;
       rep.hourlyByDay.forEach((dayObj) => {
         const cid = `canvasReport5_d${dayObj.day}`;
+        const isChecked5 = Object.prototype.hasOwnProperty.call(state.savedChecks, cid)
+          ? state.savedChecks[cid]
+          : state.savedGroup5Checked;
         const fname = `5.${dayObj.day} ${meta.monthShortNoDot}${fTag}`;
         const label = `รูปที่ 5${pTag} (${dayObj.day} ${meta.monthShort})`;
         const art = document.createElement("article");
@@ -3831,13 +3901,14 @@
         art.innerHTML = `
           <div class="report-card-header">
             <div class="report-title-row">
-              <input type="checkbox" class="report-select-chk" data-cid="${cid}" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+              <input type="checkbox" class="report-select-chk" data-cid="${cid}" ${isChecked5 ? "checked" : ""} title="เลือกส่งรูปนี้เข้า LINE / Export" />
               <div>
                 <h2>รูปที่ 5: รายงานการจ่ายสินค้ารายชั่วโมง${pTag} — วันที่ ${dayObj.day} ${meta.monthShort} ${meta.yearBE}</h2>
                 <span class="meta-sub">${chBadge} · รถรวม ${fmtInt(dayObj.totals.trucks)} คัน · น้ำหนัก ${fmtInt(dayObj.totals.tons)} ตัน · ใบสั่งซื้อ ${fmtInt(dayObj.totals.so)} ใบ</span>
               </div>
             </div>
             <div class="export-btns">
+              <button class="btn btn-flip-plant btn-sm" onclick="flipPlantFromCard()" type="button" title="สลับดูรายงานอีกโรงงาน ณ ตำแหน่งเดิม"></button>
               <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('${cid}', '${label}')" type="button">📋 Copy รูป</button>
               <button class="btn btn-primary btn-sm" onclick="exportCanvasExact('${cid}', 'png', '${fname}')" type="button">Export PNG</button>
               <button class="btn btn-outline btn-sm" onclick="exportCanvasExact('${cid}', 'jpeg', '${fname}')" type="button">Export JPG</button>
@@ -3851,6 +3922,7 @@
 
       wireReportCheckboxes();
       updateSelectionButtons();
+      if (typeof window.updatePlantFlipButtons === "function") window.updatePlantFlipButtons();
       setActiveTab(state.activeTab);
     }
 
@@ -4429,7 +4501,47 @@
         .join("");
     }
 
+    function updateEmptyHistoryButton() {
+      const wrap = $("emptyHistoryWrap");
+      const btn = $("btnOpenFromHistory");
+      if (!wrap || !btn) return;
+      const snap = state.historySnapshot;
+      const hasSnap = !!(snap && snap.months && Object.keys(snap.months).length);
+      wrap.classList.toggle("hidden", !hasSnap);
+      if (hasSnap) {
+        const plant = getPlantCfg();
+        const rangeTxt = snap.date_range ? ` · ${snap.date_range}` : "";
+        btn.textContent = `📂 เปิดดูข้อมูลล่าสุดจาก History (${plant.label}${rangeTxt})`;
+      }
+      const banner = $("historyViewBanner");
+      if (banner) {
+        const showBanner = !!(state.viewingHistoryOnly && !state.parsedFiles.length && state.report && !state.report.empty);
+        banner.classList.toggle("hidden", !showBanner);
+        if (showBanner) {
+          const plant = getPlantCfg();
+          const rangeTxt = state.historySnapshot?.date_range ? ` (${state.historySnapshot.date_range})` : "";
+          $("historyViewBannerText").textContent = `📂 กำลังแสดงข้อมูลย้อนหลังจาก History — ${plant.label}${rangeTxt} (ยังไม่ได้อัปโหลดไฟล์ใหม่)`;
+        }
+      }
+    }
+
     function recompute(overrideOpts = null, statusText = null, isErr = false) {
+      if (state.parsedFiles.length > 0) state.viewingHistoryOnly = false;
+      if (!state.parsedFiles.length && !state.viewingHistoryOnly) {
+        state.mergedMonths = null;
+        state.report = null;
+        $("controlsBar").classList.add("hidden");
+        $("reportsArea").classList.add("hidden");
+        $("emptyState").classList.remove("hidden");
+        $("btnExportAllPng").disabled = true;
+        $("btnExportAllJpg").disabled = true;
+        $("btnSendLine").disabled = true;
+        renderHistoryBar();
+        updateEmptyHistoryButton();
+        if (statusText) showStatus(statusText, isErr);
+        return;
+      }
+
       const liveMerged = mergeParsedDispatchFiles(state.parsedFiles);
       const liveSerialized = serializeMonths(liveMerged);
       const useHistory = $("chkUseHistory") ? $("chkUseHistory").checked : true;
@@ -4446,6 +4558,7 @@
       $("btnExportAllJpg").disabled = !hasData;
       $("btnSendLine").disabled = !hasData;
       renderHistoryBar();
+      updateEmptyHistoryButton();
 
       if (hasData) {
         syncControls(report.meta);
@@ -4512,6 +4625,7 @@
 
     function clearData() {
       state.parsedFiles = [];
+      state.viewingHistoryOnly = false;
       renderLoadedFilesBar();
       recompute({}, "ล้างไฟล์ที่อัปโหลดเรียบร้อยแล้ว");
     }
@@ -4662,6 +4776,26 @@
       });
       $("btnClearHistory").addEventListener("click", handleClearHistoryClick);
 
+      const FLIP_CAM_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`;
+
+      function updatePlantFlipButtons() {
+        const isBangkla = state.activePlant === "bangkla";
+        const targetLabel = isBangkla ? "PRW" : "บางคล้า";
+        document.querySelectorAll(".btn-flip-plant").forEach((btn) => {
+          btn.classList.toggle("to-prw", isBangkla);
+          btn.innerHTML = `${FLIP_CAM_ICON}<span>${targetLabel}</span>`;
+          btn.title = `สลับไปดูรายงานโรงงาน ${isBangkla ? "PRW (แปดริ้ว)" : "บางคล้า"}`;
+        });
+      }
+      window.updatePlantFlipButtons = updatePlantFlipButtons;
+
+      window.flipPlantFromCard = function () {
+        const savedY = window.scrollY;
+        const nextPlant = state.activePlant === "bangkla" ? "prw" : "bangkla";
+        switchPlant(nextPlant, false, true);
+        requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: "instant" }));
+      };
+
       function applyPlantUI() {
         syncActiveTheme();
         const plant = getPlantCfg();
@@ -4674,9 +4808,11 @@
         $("selPlant").style.borderColor = plant.badgeColor;
         $("selPlant").style.color = plant.badgeColor;
         $("selPlant").style.background = plant.id === "bangkla" ? "#EFF6FF" : "#EAF3EF";
+        updatePlantFlipButtons();
       }
 
-      function switchPlant(plantId, silent = false) {
+      function switchPlant(plantId, silent = false, keepViewing = false) {
+        const wasViewing = keepViewing || !$("reportsArea").classList.contains("hidden");
         state.activePlant = PLANTS[plantId] ? plantId : "prw";
         try { localStorage.setItem(ACTIVE_PLANT_KEY, state.activePlant); } catch (_) {}
         applyPlantUI();
@@ -4684,19 +4820,35 @@
         renderLoadedFilesBar();
         state.historySnapshot = loadHistorySnapshot();
         renderHistoryBar();
+        updateEmptyHistoryButton();
         const plant = getPlantCfg();
-        if (state.historySnapshot && $("chkUseHistory").checked) {
-          recompute({}, silent ? null : `สลับเป็นโรงงาน "${plant.label}" แล้ว (โหลด History ของโรงงานนี้)`);
+        const hasSnap = !!(state.historySnapshot && state.historySnapshot.months && Object.keys(state.historySnapshot.months).length);
+        if (wasViewing && hasSnap && $("chkUseHistory").checked) {
+          state.viewingHistoryOnly = true;
+          recompute({}, silent ? null : `สลับเป็นโรงงาน "${plant.label}" แล้ว (โหลดข้อมูลจาก History)`);
         } else {
-          recompute({}, silent ? null : `สลับเป็นโรงงาน "${plant.label}" แล้ว — ลากไฟล์ของโรงงานนี้มาวางได้เลย (แยก History อิสระ)`);
+          state.viewingHistoryOnly = false;
+          recompute({}, silent ? null : `สลับเป็นโรงงาน "${plant.label}" แล้ว — ลากไฟล์ของโรงงานนี้มาวาง หรือกดปุ่มเปิดดูจาก History ได้เลย`);
         }
       }
 
-      $("selPlant").addEventListener("change", () => switchPlant($("selPlant").value, false));
+      $("btnOpenFromHistory").addEventListener("click", () => {
+        if (!state.historySnapshot) return;
+        const plant = getPlantCfg();
+        state.viewingHistoryOnly = true;
+        recompute({}, `เปิดดูข้อมูลล่าสุดจาก History ของ "${plant.label}" (ยังไม่ได้อัปโหลดไฟล์ใหม่)`);
+      });
 
-      // Load saved plant & History on startup
+      $("btnCloseHistoryView").addEventListener("click", () => {
+        state.viewingHistoryOnly = false;
+        recompute({}, "ปิดหน้าดู History แล้ว (ข้อมูล History ยังถูกเก็บไว้ตามเดิม)");
+      });
+
+      $("selPlant").addEventListener("change", () => switchPlant($("selPlant").value, false, false));
+
+      // Load saved plant & History on startup (start clean like v9; user can click button to view History)
       const savedPlant = localStorage.getItem(ACTIVE_PLANT_KEY);
-      switchPlant(savedPlant || "prw", true);
+      switchPlant(savedPlant || "prw", true, false);
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
